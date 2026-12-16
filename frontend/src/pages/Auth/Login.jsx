@@ -86,7 +86,8 @@ const Login = () => {
 
           <p className="auth-footer-text">
             Don't have an account?{' '}
-            <Link to="/register" className="auth-link">Create one free</Link>
+              <Link to="/forgot-password" className="auth-link">Forgot password?</Link>
+              <Link to="/register" className="auth-link">Create one free</Link>
           </p>
         </div>
       </div>

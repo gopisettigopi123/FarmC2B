@@ -9,6 +9,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 
 const Home = lazy(() => import('./pages/Home/Home'));
 const Login = lazy(() => import('./pages/Auth/Login'));
+const ForgotPassword = lazy(() => import('./pages/Auth/ForgotPassword'));
 const Register = lazy(() => import('./pages/Auth/Register'));
 const Products = lazy(() => import('./pages/Products/Products'));
 const ProductDetail = lazy(() => import('./pages/ProductDetail/ProductDetail'));
@@ -63,6 +64,7 @@ function App() {
             {/* Public */}
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/register" element={<Register />} />
             <Route path="/products" element={<Products />} />
             <Route path="/products/:id" element={<ProductDetail />} />

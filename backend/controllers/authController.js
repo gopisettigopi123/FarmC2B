@@ -1,5 +1,7 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
+const crypto = require('crypto');
+const { sendPasswordResetOtp } = require('../services/emailService');
 
 // Generate JWT Token
 const generateToken = (id) => {
@@ -157,6 +159,48 @@ exports.changePassword = async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+};
+
+exports.requestPasswordReset = async (req, res, next) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    if (!/^\S+@\S+\.\S+$/.test(email)) return res.status(400).json({ success: false, message: 'Enter a valid email address' });
+    const user = await User.findOne({ email }).select('+passwordResetOtpHash +passwordResetOtpExpiresAt +passwordResetOtpAttempts');
+    if (!user) return res.json({ success: true, message: 'If the account exists, a reset code has been sent.' });
+    const otp = crypto.randomInt(100000, 1000000).toString();
+    user.passwordResetOtpHash = crypto.createHash('sha256').update(otp).digest('hex');
+    user.passwordResetOtpExpiresAt = new Date(Date.now() + 10 * 60 * 1000);
+    user.passwordResetOtpAttempts = 0;
+    await user.save({ validateBeforeSave: false });
+    try { await sendPasswordResetOtp(user.email, otp); } catch (emailError) {
+      user.passwordResetOtpHash = undefined; user.passwordResetOtpExpiresAt = undefined; user.passwordResetOtpAttempts = 0;
+      await user.save({ validateBeforeSave: false });
+      throw emailError;
+    }
+    res.json({ success: true, message: 'If the account exists, a reset code has been sent.' });
+  } catch (error) { next(error); }
+};
+
+exports.resetPasswordWithOtp = async (req, res, next) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const otp = String(req.body.otp || '').trim();
+    const newPassword = String(req.body.newPassword || '');
+    if (!/^\d{6}$/.test(otp) || newPassword.length < 8) return res.status(400).json({ success: false, message: 'Enter a 6-digit code and password of at least 8 characters' });
+    const user = await User.findOne({ email }).select('+passwordResetOtpHash +passwordResetOtpExpiresAt +passwordResetOtpAttempts');
+    const invalid = !user || !user.passwordResetOtpHash || !user.passwordResetOtpExpiresAt || user.passwordResetOtpExpiresAt < new Date() || user.passwordResetOtpAttempts >= 5;
+    if (invalid) return res.status(400).json({ success: false, message: 'Invalid or expired reset code' });
+    const otpHash = crypto.createHash('sha256').update(otp).digest('hex');
+    if (otpHash !== user.passwordResetOtpHash) {
+      user.passwordResetOtpAttempts += 1;
+      await user.save({ validateBeforeSave: false });
+      return res.status(400).json({ success: false, message: 'Invalid or expired reset code' });
+    }
+    user.password = newPassword;
+    user.passwordResetOtpHash = undefined; user.passwordResetOtpExpiresAt = undefined; user.passwordResetOtpAttempts = 0;
+    await user.save();
+    res.json({ success: true, message: 'Password reset successfully. You can now log in.' });
+  } catch (error) { next(error); }
 };
 // @desc    Save a seller (For buyers)
 // @route   POST /api/auth/save-seller/:sellerId

@@ -60,6 +60,9 @@ const userSchema = new mongoose.Schema(
     averageRating: { type: Number, default: 0 },
     totalReviews: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true },
+    passwordResetOtpHash: { type: String, select: false },
+    passwordResetOtpExpiresAt: { type: Date, select: false },
+    passwordResetOtpAttempts: { type: Number, select: false, default: 0 },
   },
   { timestamps: true }
 );

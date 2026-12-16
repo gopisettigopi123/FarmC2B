@@ -21,6 +21,11 @@ exports.listUsers = async (req, res, next) => {
     const limit = Math.min(Number(req.query.limit) || 25, 100);
     const query = req.query.role ? { role: req.query.role } : {};
     if (req.query.verificationStatus) query.verificationStatus = req.query.verificationStatus;
+    if (req.query.active === 'true' || req.query.active === 'false') query.isActive = req.query.active === 'true';
+    if (typeof req.query.search === 'string' && req.query.search.trim()) {
+      const search = req.query.search.trim().slice(0, 80);
+      query.$or = [{ name: { $regex: search, $options: 'i' } }, { email: { $regex: search, $options: 'i' } }, { farmName: { $regex: search, $options: 'i' } }];
+    }
     const users = await User.find(query).select('-password').sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean();
     res.json({ success: true, users, page });
   } catch (error) { next(error); }
@@ -35,10 +40,26 @@ exports.updateUser = async (req, res, next) => {
       updates.verificationStatus = verificationStatus;
       updates.isVerified = verificationStatus === 'approved';
     }
+    if (req.params.id === req.user._id.toString() && updates.isActive === false) return res.status(400).json({ success: false, message: 'You cannot suspend your own administrator account' });
     const user = await User.findByIdAndUpdate(req.params.id, updates, { new: true, runValidators: true }).select('-password');
     if (!user) return res.status(404).json({ success: false, message: 'User not found' });
     if (updates.verificationStatus) await createNotification({ recipient: user._id, type: 'verification', title: 'Verification updated', body: `Your verification is ${updates.verificationStatus}.`, link: '/profile' });
     res.json({ success: true, user });
+  } catch (error) { next(error); }
+};
+
+exports.listProducts = async (req, res, next) => {
+  try {
+    const page = Math.max(Number(req.query.page) || 1, 1);
+    const limit = Math.min(Math.max(Number(req.query.limit) || 20, 1), 100);
+    const query = {};
+    if (req.query.available === 'true' || req.query.available === 'false') query.isAvailable = req.query.available === 'true';
+    if (typeof req.query.search === 'string' && req.query.search.trim()) query.$text = { $search: req.query.search.trim().slice(0, 80) };
+    const [products, total] = await Promise.all([
+      Product.find(query).populate('farmer', 'name farmName isVerified').sort({ updatedAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
+      Product.countDocuments(query),
+    ]);
+    res.json({ success: true, products, total, page, pages: Math.ceil(total / limit) });
   } catch (error) { next(error); }
 };
 
