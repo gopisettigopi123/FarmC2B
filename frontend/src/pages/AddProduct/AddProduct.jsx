@@ -23,6 +23,7 @@ const AddProduct = () => {
     depositPercentage: 20
   });
   const [images, setImages] = useState([]);
+  const [retainedImages, setRetainedImages] = useState([]);
   const [previews, setPreviews] = useState([]);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(isEdit);
@@ -41,7 +42,8 @@ const AddProduct = () => {
             expectedHarvestDate: p.expectedHarvestDate ? new Date(p.expectedHarvestDate).toISOString().split('T')[0] : '',
             depositPercentage: p.depositPercentage || 20 
           });
-          setPreviews(p.images.map(img => img.startsWith('http') ? img : `${API_URL}${img}`));
+          setRetainedImages(p.images || []);
+          setPreviews((p.images || []).map(img => img.startsWith('http') ? img : `${API_URL}${img}`));
         })
         .catch(() => toast.error('Failed to load product'))
         .finally(() => setFetching(false));
@@ -55,8 +57,9 @@ const AddProduct = () => {
 
   const handleImages = (e) => {
     const files = Array.from(e.target.files);
-    if (files.length + images.length > 5) {
+    if (files.length + previews.length > 5) {
       toast.error('Maximum 5 images allowed');
+      e.target.value = '';
       return;
     }
     setImages((prev) => [...prev, ...files]);
@@ -65,7 +68,15 @@ const AddProduct = () => {
   };
 
   const removeImage = (idx) => {
-    setImages((prev) => prev.filter((_, i) => i !== idx));
+    const isExistingImage = idx < retainedImages.length;
+    if (isExistingImage) {
+      setRetainedImages((prev) => prev.filter((_, i) => i !== idx));
+    } else {
+      const fileIndex = idx - retainedImages.length;
+      const removedPreview = previews[idx];
+      if (removedPreview?.startsWith('blob:')) URL.revokeObjectURL(removedPreview);
+      setImages((prev) => prev.filter((_, i) => i !== fileIndex));
+    }
     setPreviews((prev) => prev.filter((_, i) => i !== idx));
   };
 
@@ -78,6 +89,9 @@ const AddProduct = () => {
     try {
       const formData = new FormData();
       Object.entries(form).forEach(([k, v]) => formData.append(k, v));
+      if (isEdit) {
+        formData.append('existingImages', JSON.stringify(retainedImages));
+      }
       images.forEach((file) => formData.append('images', file));
 
       if (isEdit) {
@@ -232,7 +246,13 @@ const AddProduct = () => {
                 <label className="image-upload-btn">
                   <FiUpload size={24} />
                   <span>Upload Image</span>
-                  <input type="file" accept="image/*" multiple onChange={handleImages} style={{ display: 'none' }} />
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+                    multiple
+                    onChange={handleImages}
+                    style={{ display: 'none' }}
+                  />
                 </label>
               )}
             </div>

@@ -132,7 +132,32 @@ exports.updateProduct = async (req, res, next) => {
     if (updates.tags && typeof updates.tags === 'string') {
       updates.tags = JSON.parse(updates.tags);
     }
-    if (req.files && req.files.length > 0) {
+    if (Object.prototype.hasOwnProperty.call(req.body, 'existingImages')) {
+      let existingImages;
+      try {
+        existingImages = JSON.parse(req.body.existingImages);
+      } catch {
+        return res.status(400).json({ success: false, message: 'Invalid product image list' });
+      }
+
+      const currentImages = product.images || [];
+      const currentImageSet = new Set(currentImages);
+      if (
+        !Array.isArray(existingImages) ||
+        existingImages.length > 5 ||
+        existingImages.some((image) => typeof image !== 'string' || !currentImageSet.has(image)) ||
+        new Set(existingImages).size !== existingImages.length
+      ) {
+        return res.status(400).json({ success: false, message: 'Invalid product image list' });
+      }
+
+      const newImages = (req.files || []).map((file) => `/uploads/${file.filename}`);
+      if (existingImages.length + newImages.length > 5) {
+        return res.status(400).json({ success: false, message: 'A product can have at most 5 images' });
+      }
+      updates.images = [...existingImages, ...newImages];
+      delete updates.existingImages;
+    } else if (req.files && req.files.length > 0) {
       const newImages = req.files.map((f) => `/uploads/${f.filename}`);
       updates.images = [...(product.images || []), ...newImages];
     }

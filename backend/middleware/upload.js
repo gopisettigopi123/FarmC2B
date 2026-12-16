@@ -19,13 +19,30 @@ const storage = multer.diskStorage({
 });
 
 const fileFilter = (req, file, cb) => {
-  const allowedTypes = /jpeg|jpg|png|webp|webm|mp3|wav|m4a|ogg/;
-  const extname = allowedTypes.test(path.extname(file.originalname).toLowerCase());
-  const mimetype = allowedTypes.test(file.mimetype);
-  if (extname && mimetype) {
+  const allowedTypes = {
+    '.jpg': ['image/jpeg', 'image/jpg', 'image/pjpeg'],
+    '.jpeg': ['image/jpeg', 'image/jpg', 'image/pjpeg'],
+    '.png': ['image/png', 'image/x-png'],
+    '.webp': ['image/webp'],
+    '.avif': ['image/avif'],
+    '.gif': ['image/gif'],
+    '.mp3': ['audio/mpeg', 'audio/mp3', 'audio/x-mpeg'],
+    '.wav': ['audio/wav', 'audio/x-wav', 'audio/wave', 'audio/vnd.wave'],
+    '.m4a': ['audio/mp4', 'audio/x-m4a', 'audio/m4a'],
+    '.ogg': ['audio/ogg', 'audio/vorbis'],
+    '.webm': ['audio/webm'],
+  };
+  const extension = path.extname(file.originalname).toLowerCase();
+  const allowedMimeTypes = allowedTypes[extension];
+  if (allowedMimeTypes && allowedMimeTypes.includes(file.mimetype.toLowerCase())) {
     return cb(null, true);
   }
-  cb(new Error('Only image and audio files are allowed'));
+
+  const error = new Error(
+    'Unsupported file type. Use JPG, PNG, WEBP, AVIF, or GIF images, or a supported audio format.'
+  );
+  error.statusCode = 400;
+  cb(error);
 };
 
 const upload = multer({

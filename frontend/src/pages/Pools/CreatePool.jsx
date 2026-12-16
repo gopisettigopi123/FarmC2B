@@ -151,7 +151,13 @@ const CreatePool = () => {
                   <label className="upload-box">
                     <FiUploadCloud size={24} />
                     <span>Upload</span>
-                    <input type="file" multiple accept="image/*" onChange={handleImageChange} hidden />
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+                      onChange={handleImageChange}
+                      hidden
+                    />
                   </label>
                 )}
               </div>

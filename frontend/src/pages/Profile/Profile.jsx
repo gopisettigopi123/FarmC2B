@@ -107,7 +107,12 @@ const Profile = () => {
                 </div>
               )}
               <div className="avatar-edit-overlay"><FiEdit2 size={16} /></div>
-              <input type="file" accept="image/*" onChange={handleAvatarChange} style={{ display: 'none' }} />
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/avif,image/gif"
+                onChange={handleAvatarChange}
+                style={{ display: 'none' }}
+              />
             </label>
 
             <div className="profile-hero-info">
