@@ -1,11 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
-import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { messageService, authService, quotationService } from '../../services';
 import { useAuth } from '../../context/AuthContext';
 import useApi from '../../hooks/useApi';
 import { io } from 'socket.io-client';
 import toast from 'react-hot-toast';
-import { FiSend, FiMessageSquare, FiArrowLeft, FiMic, FiMicOff, FiUserPlus, FiUserCheck } from 'react-icons/fi';
+import { FiSend, FiMessageSquare, FiArrowLeft, FiMic, FiMicOff, FiUserPlus, FiUserCheck, FiPaperclip } from 'react-icons/fi';
 import './Messages.css';
 
 const SOCKET_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
@@ -32,6 +32,7 @@ const Messages = () => {
   const [recording, setRecording] = useState(false);
   const [audioBlob, setAudioBlob] = useState(null);
   const [savedCustomers, setSavedCustomers] = useState([]);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     if (user?.role === 'farmer') {
@@ -239,6 +240,19 @@ const Messages = () => {
     }
   };
 
+  const sendAttachment = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file || !activeChat) return;
+    if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) return toast.error('Choose an image up to 5 MB');
+    setUploading(true);
+    const form = new FormData(); form.append('receiverId', activeChat.userId); form.append('attachment', file);
+    if (activeChat.productId) form.append('productId', activeChat.productId);
+    try { const response = await messageService.sendAttachment(form); setMessages((prev) => [...prev, response.data.message]); }
+    catch { toast.error('Could not send image'); }
+    finally { setUploading(false); }
+  };
+
   return (
     <div className="page-wrapper">
       <div className="messages-page">
@@ -357,6 +371,8 @@ const Messages = () => {
                         <div className="message-bubble">
                           {msg.messageType === 'voice' ? (
                             <audio controls src={`${SOCKET_URL}${msg.content}`} style={{ maxWidth: '220px' }} />
+                          ) : msg.messageType === 'image' ? (
+                            <img src={`${SOCKET_URL}${msg.attachment?.url}`} alt={msg.attachment?.name || 'Chat attachment'} style={{ maxWidth: '240px', borderRadius: '10px' }} />
                           ) : (
                             msg.content
                           )}
@@ -373,6 +389,9 @@ const Messages = () => {
 
               {/* Input */}
               <form className="chat-input" onSubmit={handleSend}>
+                <label className="btn btn-icon btn-secondary" title="Attach image" style={{ cursor: uploading ? 'wait' : 'pointer' }}>
+                  <FiPaperclip size={18} /><input type="file" accept="image/*" hidden onChange={sendAttachment} disabled={uploading || sending} />
+                </label>
                 <input
                   type="text"
                   className="form-control"

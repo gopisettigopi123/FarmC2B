@@ -25,6 +25,8 @@ const reviewRoutes = require('./routes/reviewRoutes');
 const poolRoutes = require('./routes/poolRoutes');
 const requirementRoutes = require('./routes/requirementRoutes');
 const quotationRoutes = require('./routes/quotationRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 // Connect to MongoDB
 connectDB();
@@ -40,6 +42,7 @@ const io = new Server(server, {
   },
 });
 app.set('io', io);
+global.__farmC2BIo = io;
 
 const onlineUsers = new Map();
 
@@ -111,6 +114,8 @@ app.use('/api/reviews', reviewRoutes);
 app.use('/api/pools', poolRoutes);
 app.use('/api/requirements', requirementRoutes);
 app.use('/api/quotations', quotationRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

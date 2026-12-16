@@ -24,7 +24,7 @@ const messageSchema = new mongoose.Schema(
     },
     messageType: {
       type: String,
-      enum: ['text', 'offer', 'counter_offer', 'system', 'voice'],
+      enum: ['text', 'image', 'offer', 'counter_offer', 'system', 'voice'],
       default: 'text',
     },
     // For offer/negotiation messages
@@ -45,8 +45,17 @@ const messageSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Product',
     },
+    attachment: {
+      url: String,
+      name: String,
+      mimeType: String,
+      size: Number,
+    },
   },
   { timestamps: true }
 );
+
+messageSchema.index({ conversationId: 1, createdAt: -1 });
+messageSchema.index({ receiver: 1, isRead: 1, createdAt: -1 });
 
 module.exports = mongoose.model('Message', messageSchema);

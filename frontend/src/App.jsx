@@ -27,6 +27,8 @@ const CreatePool = lazy(() => import('./pages/Pools/CreatePool'));
 const Requirements = lazy(() => import('./pages/Requirements/Requirements'));
 const RequirementDetail = lazy(() => import('./pages/Requirements/RequirementDetail'));
 const NegotiationDetail = lazy(() => import('./pages/Negotiations/NegotiationDetail'));
+const Admin = lazy(() => import('./pages/Admin/Admin'));
+const Notifications = lazy(() => import('./pages/Notifications/Notifications'));
 
 const PageLoading = () => (
   <main className="page-wrapper route-loading" aria-live="polite" aria-busy="true">
@@ -85,6 +87,7 @@ function App() {
             <Route path="/messages/:userId" element={
               <ProtectedRoute><Messages /></ProtectedRoute>
             } />
+            <Route path="/notifications" element={<ProtectedRoute><Notifications /></ProtectedRoute>} />
             <Route path="/negotiations/:id" element={
               <ProtectedRoute><NegotiationDetail /></ProtectedRoute>
             } />
@@ -118,6 +121,7 @@ function App() {
             <Route path="/profile" element={
               <ProtectedRoute><Profile /></ProtectedRoute>
             } />
+            <Route path="/admin" element={<ProtectedRoute roles={['admin']}><Admin /></ProtectedRoute>} />
 
             {/* 404 */}
             <Route path="*" element={

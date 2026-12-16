@@ -1,4 +1,5 @@
 const Pool = require('../models/Pool');
+const { createNotification } = require('../services/notificationService');
 
 // @desc    Get all pools (with optional filtering by status/category)
 // @route   GET /api/pools
@@ -118,35 +119,20 @@ exports.contributeToPool = async (req, res, next) => {
       });
     }
 
-    // Check if farmer already contributed
-    const existingContributionIndex = pool.contributions.findIndex(
-      (c) => c.farmer.toString() === req.user._id.toString()
+    const updated = await Pool.findOneAndUpdate(
+      { _id: pool._id, status: 'Open', 'contributions.farmer': { $ne: req.user._id }, collectedQuantity: { $lte: pool.targetQuantity - qty } },
+      { $inc: { collectedQuantity: qty }, $push: { contributions: { farmer: req.user._id, quantity: qty } } },
+      { new: true, runValidators: true }
     );
-
-    if (existingContributionIndex !== -1) {
-      // Update existing contribution
-      pool.contributions[existingContributionIndex].quantity += qty;
-    } else {
-      // Add new contribution
-      pool.contributions.push({
-        farmer: req.user._id,
-        quantity: qty,
-      });
-    }
-
-    pool.collectedQuantity += qty;
-
-    // Auto-close if target reached
-    if (pool.collectedQuantity === pool.targetQuantity) {
-      pool.status = 'Closed';
-    }
-
-    await pool.save();
+    if (!updated) return res.status(409).json({ success: false, message: 'Pool changed or you already contributed. Refresh and try again.' });
+    if (updated.collectedQuantity >= updated.targetQuantity) await Pool.updateOne({ _id: updated._id, status: 'Open' }, { $set: { status: 'Closed' } });
     
     // Return populated pool
     const updatedPool = await Pool.findById(pool._id)
       .populate('creator', 'name farmName farmLocation avatar averageRating phone isVerified')
       .populate('contributions.farmer', 'name farmName avatar isVerified');
+
+    await createNotification({ recipient: updatedPool.creator._id || updatedPool.creator, actor: req.user._id, type: 'pool', title: 'New pool contribution', body: `${req.user.name} contributed ${qty} ${updatedPool.unit} to ${updatedPool.title}.`, link: `/pools/${updatedPool._id}` });
 
     res.json({ success: true, pool: updatedPool });
   } catch (error) {

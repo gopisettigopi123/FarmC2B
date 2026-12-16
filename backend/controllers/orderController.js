@@ -2,6 +2,7 @@ const Order = require('../models/Order');
 const Product = require('../models/Product');
 const Requirement = require('../models/Requirement');
 const mongoose = require('mongoose');
+const { createNotification } = require('../services/notificationService');
 
 // @desc    Place new order
 // @route   POST /api/orders
@@ -136,6 +137,14 @@ exports.placeOrder = async (req, res, next) => {
       { path: 'buyer', select: 'name email phone' },
       { path: 'farmer', select: 'name farmName phone' },
     ])));
+    await Promise.all(orders.map((order) => createNotification({
+      recipient: order.farmer._id || order.farmer,
+      actor: req.user._id,
+      type: 'order',
+      title: 'New order received',
+      body: `Order #${order._id.toString().slice(-8).toUpperCase()} is waiting for your response.`,
+      link: `/orders/${order._id}`,
+    })));
 
     res.status(201).json({ success: true, orders, ...(orders.length === 1 ? { order: orders[0] } : {}) });
   } catch (error) {
@@ -322,6 +331,15 @@ exports.updateOrderStatus = async (req, res, next) => {
         }
       }
     }
+
+    await createNotification({
+      recipient: isFarmerOwner ? order.buyer : order.farmer,
+      actor: req.user._id,
+      type: 'order',
+      title: 'Order status updated',
+      body: `Order #${order._id.toString().slice(-8).toUpperCase()} is now ${status}.`,
+      link: `/orders/${order._id}`,
+    });
 
     res.json({ success: true, order: updatedOrder });
   } catch (error) {

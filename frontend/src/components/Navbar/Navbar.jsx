@@ -7,7 +7,9 @@ import {
   FiShoppingCart, FiMenu, FiX, FiUser, FiLogOut,
   FiPackage, FiMessageSquare, FiHome, FiSearch,
   FiBarChart2, FiChevronDown, FiSun, FiMoon, FiUsers, FiClipboard
+  , FiShield, FiBell
 } from 'react-icons/fi';
+import { notificationService } from '../../services';
 import './Navbar.css';
 
 const Navbar = () => {
@@ -19,6 +21,7 @@ const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
@@ -27,6 +30,15 @@ const Navbar = () => {
   }, []);
 
   useEffect(() => { setMenuOpen(false); setDropdownOpen(false); }, [location.pathname]);
+
+  useEffect(() => {
+    if (!isAuthenticated) { setUnreadNotifications(0); return undefined; }
+    let active = true;
+    notificationService.getAll({ limit: 1 }).then((response) => {
+      if (active) setUnreadNotifications(response.data.unreadCount || 0);
+    }).catch(() => {});
+    return () => { active = false; };
+  }, [isAuthenticated, location.pathname]);
 
   const handleLogout = () => { logout(); navigate('/'); };
   const isActive = (path) => location.pathname === path;
@@ -85,6 +97,9 @@ const Navbar = () => {
 
           {isAuthenticated ? (
             <>
+              <Link to="/notifications" className="nav-cart-btn" aria-label="Notifications" title="Notifications">
+                <FiBell size={19} />{unreadNotifications > 0 && <span className="cart-badge">{unreadNotifications > 9 ? '9+' : unreadNotifications}</span>}
+              </Link>
               {user?.role === 'buyer' && (
                 <Link to="/cart" className="nav-cart-btn">
                   <FiShoppingCart size={20} />
@@ -126,6 +141,7 @@ const Navbar = () => {
                     </div>
                     <div className="dropdown-divider" />
                     <Link to="/dashboard" className="dropdown-item"><FiBarChart2 size={15} /> Dashboard</Link>
+                    {user?.role === 'admin' && <Link to="/admin" className="dropdown-item"><FiShield size={15} /> Admin workspace</Link>}
                     <Link to="/orders" className="dropdown-item"><FiPackage size={15} /> My Orders</Link>
                     {user?.role === 'buyer' && (
                       <Link to="/my-sellers" className="dropdown-item"><FiUsers size={15} /> My Sellers</Link>

@@ -55,6 +55,7 @@ export const messageService = {
   getConversation: (userId, productId) => api.get(`/messages/${userId}${productId ? '/' + productId : ''}`),
   send: (data) => api.post('/messages', data),
   sendVoice: (formData) => api.post('/messages/voice', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  sendAttachment: (formData) => api.post('/messages/attachment', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
 };
 
 export const reviewService = {
@@ -70,4 +71,17 @@ export const poolService = {
   create: (data) => api.post('/pools', data, { headers: { 'Content-Type': 'multipart/form-data' } }),
   contribute: (id, data) => api.post(`/pools/${id}/contribute`, data),
   updateStatus: (id, data) => api.patch(`/pools/${id}/status`, data),
+};
+
+export const notificationService = {
+  getAll: (params) => api.get('/notifications', { params }),
+  markRead: (id = 'all') => api.patch(`/notifications/${id}/read`),
+};
+
+export const adminService = {
+  getOverview: () => api.get('/admin/overview'),
+  getUsers: (params) => api.get('/admin/users', { params }),
+  updateUser: (id, data) => api.patch(`/admin/users/${id}`, data),
+  moderateProduct: (id, data) => api.patch(`/admin/products/${id}/moderate`, data),
+  getActivity: () => api.get('/admin/activity'),
 };
