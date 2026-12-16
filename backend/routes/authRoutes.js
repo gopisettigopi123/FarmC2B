@@ -1,0 +1,23 @@
+const express = require('express');
+const router = express.Router();
+const { register, login, getMe, updateProfile, changePassword, saveSeller, removeSavedSeller, getSavedSellers, saveCustomer, removeSavedCustomer, getSavedCustomers } = require('../controllers/authController');
+const { protect } = require('../middleware/auth');
+const upload = require('../middleware/upload');
+
+router.post('/register', register);
+router.post('/login', login);
+router.get('/me', protect, getMe);
+router.put('/profile', protect, upload.single('avatar'), updateProfile);
+router.put('/change-password', protect, changePassword);
+
+// Saved Sellers routes (buyer only realistically, but protected)
+router.post('/save-seller/:sellerId', protect, saveSeller);
+router.delete('/remove-seller/:sellerId', protect, removeSavedSeller);
+router.get('/saved-sellers', protect, getSavedSellers);
+
+// Saved Customers routes (farmer only, but protected)
+router.post('/save-customer/:customerId', protect, saveCustomer);
+router.delete('/remove-customer/:customerId', protect, removeSavedCustomer);
+router.get('/saved-customers', protect, getSavedCustomers);
+
+module.exports = router;

@@ -1,0 +1,28 @@
+/* src/components/HomeTopMenu/HomeTopMenu.css */
+.home-top-menu {
+  display: flex;
+  gap: 12px;
+  padding: 8px 16px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--radius);
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.home-top-menu .menu-item {
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius);
+  transition: var(--transition);
+}
+
+.home-top-menu .menu-item:hover {
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+}

@@ -1,0 +1,112 @@
+.products-header {
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  padding: 32px 0 20px;
+}
+
+.products-search {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 16px 0;
+  flex-wrap: wrap;
+}
+.products-search .input-icon-wrapper { min-width: 200px; }
+
+.category-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+
+.pill {
+  padding: 6px 16px;
+  border-radius: var(--radius-full);
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-faint);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.pill:hover { border-color: var(--primary); color: var(--primary-light); }
+.pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+/* Body layout */
+.products-body {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 24px;
+  padding-top: 28px;
+  padding-bottom: 48px;
+  align-items: start;
+}
+@media (max-width: 900px) { .products-body { grid-template-columns: 1fr; } }
+
+/* Sidebar */
+.filter-sidebar {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  position: sticky;
+  top: calc(var(--header-h) + 16px);
+}
+
+@media (max-width: 900px) {
+  .filter-sidebar { display: none; }
+  .filter-sidebar.open { display: flex; }
+}
+
+.filter-header { display: flex; align-items: center; justify-content: space-between; }
+.filter-header h3 { font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 700; }
+
+.filter-group { display: flex; flex-direction: column; gap: 8px; }
+.filter-label { font-size: 0.82rem; font-weight: 600; color: var(--text-secondary); }
+
+.price-range { display: flex; align-items: center; gap: 8px; }
+.price-range .form-control { font-size: 0.82rem; padding: 8px 10px; }
+
+.filter-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+.filter-checkbox input { cursor: pointer; accent-color: var(--primary); }
+
+/* Grid */
+.products-grid-wrapper { min-width: 0; }
+
+/* Pagination */
+.pagination {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 32px;
+}
+
+.page-btn {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: var(--transition);
+  font-weight: 600;
+}
+.page-btn:hover, .page-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}

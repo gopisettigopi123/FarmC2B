@@ -1,0 +1,127 @@
+.farmer-banner {
+  position: relative;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  padding: calc(var(--header-h) + 32px) 0 32px;
+}
+
+.farmer-banner-gradient {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 100% at 10% 50%, rgba(22,163,74,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 60% at 90% 20%, rgba(245,158,11,0.06) 0%, transparent 50%);
+  pointer-events: none;
+}
+
+.farmer-banner-inner {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+
+.farmer-avatar-wrap { position: relative; flex-shrink: 0; }
+
+.farmer-avatar-lg {
+  width: 96px; height: 96px;
+  font-size: 2rem;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; color: #fff; font-family: 'Outfit', sans-serif;
+  border: 3px solid rgba(22,163,74,0.4);
+  box-shadow: 0 0 0 6px rgba(22,163,74,0.08);
+}
+
+.verified-badge-large {
+  position: absolute;
+  bottom: -4px; right: -4px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 10px;
+  display: flex; align-items: center; gap: 3px;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+
+.farmer-banner-info { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: 8px; }
+
+.farmer-banner-name {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 900;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+.farmer-banner-sub { color: var(--text-faint); font-size: 0.88rem; }
+
+.farmer-banner-meta { display: flex; gap: 10px; flex-wrap: wrap; }
+.meta-pill {
+  display: flex; align-items: center; gap: 5px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  color: var(--text-faint);
+}
+
+.farmer-banner-rating { display: flex; align-items: center; gap: 8px; }
+.rating-num { font-weight: 800; font-size: 1rem; color: var(--secondary); }
+.rating-count { font-size: 0.82rem; color: var(--text-faint); }
+
+.farmer-banner-actions { margin-left: auto; }
+
+/* Profile body */
+.farmer-profile-body { display: flex; flex-direction: column; gap: 24px; padding: 28px 0 60px; }
+
+.farmer-stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+@media (max-width: 600px) { .farmer-stats-row { grid-template-columns: 1fr; } }
+
+.farmer-stat-card {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 6px; padding: 20px 16px; text-align: center;
+}
+.fsc-icon { font-size: 1.3rem; color: var(--primary-light); }
+.fsc-val { font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 900; color: var(--text-primary); }
+.fsc-label { font-size: 0.78rem; color: var(--text-faint); font-weight: 500; }
+
+/* .farmer-about { } */
+.farmer-about h3 { font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 700; margin-bottom: 10px; }
+.farmer-about p { color: var(--text-faint); font-size: 0.9rem; line-height: 1.7; }
+
+/* Tabs */
+.profile-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); }
+.tab-btn {
+  padding: 10px 20px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-faint);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  transition: var(--transition);
+  margin-bottom: -1px;
+}
+.tab-btn:hover { color: var(--text-primary); }
+.tab-btn.active { color: var(--primary-light); border-bottom-color: var(--primary); }
+
+/* Reviews */
+.reviews-list { display: flex; flex-direction: column; gap: 12px; }
+.review-card { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.review-header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.review-meta { flex: 1; }
+.review-author { font-weight: 700; font-size: 0.9rem; }
+.review-date { font-size: 0.75rem; color: var(--text-faint); margin-top: 2px; }
+.review-stars { margin-left: auto; display: flex; gap: 2px; }
+.review-title { font-weight: 700; font-size: 0.9rem; }
+.review-comment { color: var(--text-faint); font-size: 0.88rem; line-height: 1.6; }
+.review-product { display: flex; align-items: center; gap: 5px; font-size: 0.75rem; color: var(--primary-light); }

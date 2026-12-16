@@ -1,0 +1,95 @@
+.dashboard { padding: 28px 0 60px; display: flex; flex-direction: column; gap: 28px; }
+
+.dashboard-welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 28px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background-image: radial-gradient(ellipse 60% 80% at 100% 50%, rgba(22,163,74,0.08) 0%, transparent 60%);
+}
+.welcome-text h1 { font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 800; }
+.welcome-sub { color: var(--text-faint); font-size: 0.9rem; margin-top: 4px; }
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+@media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 480px) { .stats-grid { grid-template-columns: 1fr; } }
+
+.stat-card {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+.stat-card-icon { font-size: 1.3rem; }
+.stat-card-value { font-family: 'Outfit', sans-serif; font-size: 1.6rem; font-weight: 900; }
+.stat-card-label { font-size: 0.8rem; color: var(--text-faint); font-weight: 500; }
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 900px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+.dashboard-section {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Orders list */
+.orders-list { display: flex; flex-direction: column; gap: 8px; }
+
+.order-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--bg-elevated);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  text-decoration: none;
+  color: inherit;
+  transition: var(--transition);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.order-row:hover { border-color: var(--primary); background: var(--bg-hover); }
+.order-row-main { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.order-id { font-size: 0.72rem; font-weight: 700; color: var(--primary-light); font-family: monospace; }
+.order-items { font-size: 0.86rem; color: var(--text-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.order-row-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.order-amount { font-family: 'Outfit', sans-serif; font-size: 0.95rem; font-weight: 800; color: var(--text-primary); }
+
+/* My products list */
+.my-products-list { display: flex; flex-direction: column; gap: 8px; }
+.my-product-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--bg-elevated);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.my-product-info { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
+.my-product-name { font-size: 0.88rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.my-product-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.my-product-price { font-size: 0.82rem; font-weight: 700; color: var(--primary-light); }
+.my-product-stock { font-size: 0.75rem; color: var(--text-faint); }

@@ -1,0 +1,186 @@
+import { useState, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { useAuth } from '../../context/AuthContext';
+import { useCart } from '../../context/CartContext';
+import { useTheme } from '../../context/ThemeContext';
+import {
+  FiShoppingCart, FiMenu, FiX, FiUser, FiLogOut,
+  FiPackage, FiMessageSquare, FiHome, FiSearch,
+  FiBarChart2, FiChevronDown, FiSun, FiMoon, FiUsers
+} from 'react-icons/fi';
+import './Navbar.css';
+
+const Navbar = () => {
+  const { user, isAuthenticated, logout } = useAuth();
+  const { cartCount } = useCart();
+  const { theme, toggleTheme, isDark } = useTheme();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener('scroll', onScroll);
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => { setMenuOpen(false); setDropdownOpen(false); }, [location.pathname]);
+
+  const handleLogout = () => { logout(); navigate('/'); };
+  const isActive = (path) => location.pathname === path;
+  const getInitials = (name = '') => name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+
+  return (
+    <header className={`navbar ${scrolled ? 'navbar-scrolled' : ''}`}>
+      <div className="container navbar-inner">
+
+        {/* Logo */}
+        <Link to="/" className="navbar-logo">
+          <div className="logo-icon">🌾</div>
+          <span className="logo-text">
+            <span className="gradient-text">Agri</span>Direct
+          </span>
+        </Link>
+
+        {/* Desktop Nav Links */}
+        <nav className="navbar-links">
+          <Link to="/" className={`nav-link ${isActive('/') ? 'active' : ''}`}>
+            <FiHome size={15} /> Home
+          </Link>
+          <Link to="/products" className={`nav-link ${isActive('/products') ? 'active' : ''}`}>
+            <FiSearch size={15} /> Marketplace
+          </Link>
+          <Link to="/pools" className={`nav-link ${isActive('/pools') ? 'active' : ''}`}>
+            <FiUsers size={15} /> Bulk Pools
+          </Link>
+          {isAuthenticated && (
+            <Link to="/messages" className={`nav-link ${isActive('/messages') ? 'active' : ''}`}>
+              <FiMessageSquare size={15} /> Messages
+            </Link>
+          )}
+        </nav>
+
+        {/* Right Actions */}
+        <div className="navbar-actions">
+
+          {/* 🌙 Theme Toggle */}
+          <button
+            className="theme-toggle-btn"
+            onClick={toggleTheme}
+            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            aria-label="Toggle theme"
+          >
+            <div className={`theme-toggle-track ${isDark ? 'dark' : 'light'}`}>
+              <div className="theme-toggle-thumb">
+                {isDark ? <FiMoon size={11} /> : <FiSun size={11} />}
+              </div>
+            </div>
+          </button>
+
+          {isAuthenticated ? (
+            <>
+              {user?.role === 'buyer' && (
+                <Link to="/cart" className="nav-cart-btn">
+                  <FiShoppingCart size={20} />
+                  {cartCount > 0 && <span className="cart-badge">{cartCount}</span>}
+                </Link>
+              )}
+
+              {/* User Dropdown */}
+              <div className="dropdown-wrapper">
+                <button className="user-menu-btn" onClick={() => setDropdownOpen(!dropdownOpen)}>
+                  <div className="avatar-placeholder avatar-sm" style={{ width: 36, height: 36, fontSize: '0.85rem' }}>
+                    {getInitials(user?.name)}
+                  </div>
+                  <span className="user-name">{user?.name?.split(' ')[0]}</span>
+                  <FiChevronDown size={14} className={dropdownOpen ? 'rotated' : ''} />
+                </button>
+
+                {dropdownOpen && (
+                  <div className="dropdown-menu animate-fade">
+                    <div className="dropdown-header">
+                      <div className="avatar-placeholder" style={{ width: 44, height: 44, fontSize: '0.95rem' }}>
+                        {getInitials(user?.name)}
+                      </div>
+                      <div className="dropdown-user-info">
+                        <div className="dropdown-name">{user?.name}</div>
+                        <div className="dropdown-email">{user?.email}</div>
+                        <div className="dropdown-role-tag">
+                          <span className={`role-badge ${user?.role === 'farmer' ? 'farmer' : 'buyer'}`}>
+                            {user?.role === 'farmer' ? 'Verified Farmer' : 'Customer'}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                    <div className="dropdown-divider" />
+                    <Link to="/dashboard" className="dropdown-item"><FiBarChart2 size={15} /> Dashboard</Link>
+                    <Link to="/orders" className="dropdown-item"><FiPackage size={15} /> My Orders</Link>
+                    {user?.role === 'buyer' && (
+                      <Link to="/my-sellers" className="dropdown-item"><FiUsers size={15} /> My Sellers</Link>
+                    )}
+                    {user?.role === 'farmer' && (
+                      <Link to="/my-customers" className="dropdown-item"><FiUsers size={15} /> My Customers</Link>
+                    )}
+                    <Link to="/profile" className="dropdown-item"><FiUser size={15} /> Profile</Link>
+                    <div className="divider" />
+                    <button className="dropdown-item dropdown-logout" onClick={handleLogout}>
+                      <FiLogOut size={15} /> Logout
+                    </button>
+                  </div>
+                )}
+              </div>
+            </>
+          ) : (
+            <div className="auth-buttons">
+              <Link to="/login" className="btn btn-secondary btn-sm">Login</Link>
+              <Link to="/register" className="btn btn-primary btn-sm">Get Started</Link>
+            </div>
+          )}
+
+          {/* Mobile toggle */}
+          <button className="mobile-menu-btn" onClick={() => setMenuOpen(!menuOpen)}>
+            {menuOpen ? <FiX size={22} /> : <FiMenu size={22} />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Menu */}
+      {menuOpen && (
+        <div className="mobile-menu animate-fade">
+          <Link to="/" className="mobile-link">Home</Link>
+          <Link to="/products" className="mobile-link">Marketplace</Link>
+          <Link to="/pools" className="mobile-link">Bulk Pools</Link>
+          {isAuthenticated && (
+            <>
+              <Link to="/messages" className="mobile-link">Messages</Link>
+              <Link to="/dashboard" className="mobile-link">Dashboard</Link>
+              <Link to="/orders" className="mobile-link">Orders</Link>
+              {user?.role === 'buyer' && (
+                <Link to="/my-sellers" className="mobile-link">My Sellers</Link>
+              )}
+              {user?.role === 'farmer' && (
+                <Link to="/my-customers" className="mobile-link">My Customers</Link>
+              )}
+              <Link to="/profile" className="mobile-link">Profile</Link>
+              <button className="mobile-link mobile-logout" onClick={handleLogout}>Logout</button>
+            </>
+          )}
+          {!isAuthenticated && (
+            <div className="mobile-auth">
+              <Link to="/login" className="btn btn-secondary btn-full">Login</Link>
+              <Link to="/register" className="btn btn-primary btn-full">Get Started</Link>
+            </div>
+          )}
+          {/* Mobile theme toggle */}
+          <button className="mobile-link mobile-theme-btn" onClick={toggleTheme}>
+            {isDark ? <><FiSun size={15} /> Switch to Light Mode</> : <><FiMoon size={15} /> Switch to Dark Mode</>}
+          </button>
+        </div>
+      )}
+    </header>
+  );
+};
+
+export default Navbar;

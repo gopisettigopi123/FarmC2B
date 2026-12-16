@@ -1,0 +1,150 @@
+.orders-page { padding: 28px 0 60px; }
+.orders-header { display: flex; flex-direction: column; gap: 16px; margin-bottom: 24px; }
+.status-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.orders-layout {
+  display: grid;
+  grid-template-columns: 1fr 400px;
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 960px) { .orders-layout { grid-template-columns: 1fr; } }
+
+/* Order Card */
+.order-card {
+  margin-bottom: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border);
+}
+.order-card.selected { border-color: var(--primary); box-shadow: var(--shadow-green); }
+.order-card:hover { border-color: var(--primary-dark); }
+
+.order-card-top { display: flex; align-items: flex-start; justify-content: space-between; }
+.order-card-id { font-family: monospace; font-size: 0.8rem; font-weight: 700; color: var(--primary-light); }
+.order-card-date { font-size: 0.75rem; color: var(--text-faint); margin-top: 2px; }
+
+.order-card-items { display: flex; flex-direction: column; gap: 2px; }
+.order-card-items span { font-size: 0.82rem; color: var(--text-secondary); }
+
+.order-card-footer { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.order-total { font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 800; color: var(--text-primary); }
+.order-buyer { font-size: 0.78rem; color: var(--text-faint); }
+
+.orders-list-panel { display: flex; flex-direction: column; gap: 10px; }
+
+/* Detail panel */
+.order-detail-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  position: sticky;
+  top: calc(var(--header-h) + 16px);
+}
+
+.od-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.od-header h2 { font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 700; }
+
+/* Status tracker */
+.status-tracker {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+}
+.tracker-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  position: relative;
+}
+.tracker-dot {
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1;
+  transition: var(--transition);
+}
+.tracker-dot.done { background: var(--primary); border-color: var(--primary); color: #fff; }
+.tracker-label { font-size: 0.68rem; color: var(--text-faint); text-align: center; font-weight: 500; }
+.tracker-line {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 100%;
+  height: 2px;
+  background: var(--border);
+  z-index: 0;
+}
+.tracker-line.done { background: var(--primary); }
+
+/* Sections */
+.od-section { display: flex; flex-direction: column; gap: 8px; }
+.od-section h4 { font-family: 'Outfit', sans-serif; font-size: 0.9rem; font-weight: 700; color: var(--text-secondary); }
+
+.od-item { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; flex: 1; }
+.od-item-name { flex: 1; color: var(--text-secondary); }
+.od-item-qty { color: var(--text-faint); }
+.od-item-price { font-weight: 700; color: var(--text-primary); }
+.od-total { display: flex; justify-content: flex-end; font-size: 0.95rem; padding-top: 6px; border-top: 1px solid var(--border); }
+
+.od-address { font-size: 0.85rem; color: var(--text-faint); line-height: 1.7; }
+.od-address strong { color: var(--text-primary); }
+
+.od-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* Escrow Hub Styling */
+.escrow-section {
+  background: var(--bg-elevated);
+  border: 1px dashed var(--secondary);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  margin-top: 10px;
+}
+.escrow-status-pill {
+  width: fit-content;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 12px;
+}
+.status-waiting { background: #fff3cd; color: #856404; }
+.status-locked { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+.status-released { background: #cce5ff; color: #004085; }
+.status-disputed { background: #f8d7da; color: #721c24; }
+
+.payment-phase-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  padding: 4px 0;
+}
+.payment-phase-row strong {
+  font-family: 'Outfit', sans-serif;
+}
+.text-success { color: var(--primary); }
+.text-warning { color: var(--secondary); }
+
+/* Review Form */
+.od-review-form {
+  background: var(--bg-elevated);
+  padding: 16px;
+  border-radius: var(--radius-md);
+  margin-top: 10px;
+  border: 1px solid var(--border);
+}
+.review-form-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.review-form-header h5 { font-size: 0.85rem; font-weight: 700; margin: 0; }

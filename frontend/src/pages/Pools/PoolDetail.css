@@ -1,0 +1,113 @@
+.pool-detail-page { padding: 0 0 60px; }
+
+.pd-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 24px;
+  align-items: start;
+}
+@media (max-width: 960px) { .pd-grid { grid-template-columns: 1fr; } }
+
+.pd-main { display: flex; flex-direction: column; gap: 20px; }
+.pd-sidebar { display: flex; flex-direction: column; gap: 20px; position: sticky; top: 100px; }
+
+.pd-header { display: flex; flex-direction: column; gap: 12px; }
+.pd-badge {
+  align-self: flex-start;
+  background: rgba(22,163,74,0.1);
+  color: var(--primary-light);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+.pd-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.pd-meta { font-size: 0.9rem; color: var(--text-faint); }
+.pd-meta span { color: var(--text-secondary); font-weight: 500; }
+
+.pd-price-row { display: flex; align-items: center; gap: 16px; margin: 8px 0; }
+.pd-price {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.pd-price span { font-size: 1rem; color: var(--text-faint); -webkit-text-fill-color: var(--text-faint); font-weight: 600; }
+
+.verified-tag { background: rgba(22,163,74,0.15); color: var(--primary-light); font-size: 0.75rem; padding: 4px 10px; border-radius: 4px; font-weight: 700; }
+.pd-desc { color: var(--text-secondary); line-height: 1.7; font-size: 0.95rem; }
+
+/* Contributors */
+.contributor-list { display: flex; flex-direction: column; gap: 12px; }
+.contributor-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+.c-info { display: flex; align-items: center; gap: 12px; }
+.c-avatar {
+  width: 40px; height: 40px;
+  background: var(--primary-light);
+  color: #fff;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-family: 'Outfit', sans-serif;
+}
+.c-qty { font-weight: 700; color: var(--secondary); background: rgba(234,179,8,0.1); padding: 4px 10px; border-radius: 4px; font-size: 0.85rem;}
+.verified-sm { color: var(--primary-light); font-size: 0.8rem; margin-left: 4px; font-weight: 900; }
+
+/* Stats grid */
+.pd-stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+.pd-stat-box {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px;
+}
+.pd-stat-box svg { font-size: 1.5rem; margin-bottom: 4px; }
+.icon-target { color: var(--secondary); }
+.icon-trend { color: var(--primary-light); }
+.pd-stat-box strong { font-family: 'Outfit', sans-serif; font-size: 1.2rem; }
+.pd-stat-box span { font-size: 0.8rem; color: var(--text-faint); text-transform: uppercase; font-weight: 700;}
+
+.pd-progress-wrap { margin-bottom: 20px; }
+.pd-progress-header { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 0.85rem; }
+.pd-progress-header strong { color: var(--text-primary); font-size: 0.95rem;}
+.pd-progress-header span { color: var(--text-faint); }
+
+.pd-deadline {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px;
+  background: rgba(239, 68, 68, 0.05);
+  color: #ef4444;
+  border-radius: var(--radius-md);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.input-group { display: flex; align-items: stretch; }
+.input-group-text {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: none;
+  padding: 0 16px;
+  display: flex; align-items: center;
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+.input-group .form-control { border-radius: var(--radius-md) 0 0 var(--radius-md); }

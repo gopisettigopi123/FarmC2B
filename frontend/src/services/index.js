@@ -1,0 +1,57 @@
+import api from './api';
+
+export const authService = {
+  register: (data) => api.post('/auth/register', data),
+  login: (data) => api.post('/auth/login', data),
+  getMe: () => api.get('/auth/me'),
+  updateProfile: (data) => api.put('/auth/profile', data),
+  changePassword: (data) => api.put('/auth/change-password', data),
+  saveSeller: (sellerId) => api.post(`/auth/save-seller/${sellerId}`),
+  removeSavedSeller: (sellerId) => api.delete(`/auth/remove-seller/${sellerId}`),
+  getSavedSellers: () => api.get('/auth/saved-sellers'),
+  saveCustomer: (customerId) => api.post(`/auth/save-customer/${customerId}`),
+  removeSavedCustomer: (customerId) => api.delete(`/auth/remove-customer/${customerId}`),
+  getSavedCustomers: () => api.get('/auth/saved-customers'),
+};
+
+export const productService = {
+  getAll: (params) => api.get('/products', { params }),
+  getFeatured: () => api.get('/products/featured'),
+  getOne: (id) => api.get(`/products/${id}`),
+  getMyProducts: () => api.get('/products/my-products'),
+  create: (data) => api.post('/products', data, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  update: (id, data) => api.put(`/products/${id}`, data, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  delete: (id) => api.delete(`/products/${id}`),
+};
+
+export const orderService = {
+  place: (data) => api.post('/orders', data),
+  getAll: (params) => api.get('/orders', { params }),
+  getOne: (id) => api.get(`/orders/${id}`),
+  updateStatus: (id, data) => api.put(`/orders/${id}/status`, data),
+  releaseEscrow: (id) => api.post(`/orders/${id}/release-escrow`),
+  getFarmerStats: () => api.get('/orders/stats/farmer'),
+};
+
+export const messageService = {
+  getConversations: () => api.get('/messages/conversations'),
+  getConversation: (userId, productId) => api.get(`/messages/${userId}${productId ? '/' + productId : ''}`),
+  send: (data) => api.post('/messages', data),
+  sendVoice: (formData) => api.post('/messages/voice', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  respondToOffer: (id, data) => api.put(`/messages/${id}/offer`, data),
+};
+
+export const reviewService = {
+  create: (data) => api.post('/reviews', data),
+  getFarmerReviews: (farmerId, params) => api.get(`/reviews/farmer/${farmerId}`, { params }),
+  getProductReviews: (productId, params) => api.get(`/reviews/product/${productId}`, { params }),
+  getFarmerProfile: (farmerId) => api.get(`/reviews/farmer-profile/${farmerId}`),
+};
+
+export const poolService = {
+  getAll: (params) => api.get('/pools', { params }),
+  getOne: (id) => api.get(`/pools/${id}`),
+  create: (data) => api.post('/pools', data, { headers: { 'Content-Type': 'multipart/form-data' } }),
+  contribute: (id, data) => api.post(`/pools/${id}/contribute`, data),
+  updateStatus: (id, data) => api.patch(`/pools/${id}/status`, data),
+};
