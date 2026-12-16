@@ -81,25 +81,6 @@
 }
 .hero-search-input::placeholder { color: var(--text-faint); }
 
-/* Stats */
-.hero-stats {
-  display: flex;
-  gap: 32px;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-.hero-stat { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.stat-val {
-  font-family: 'Outfit', sans-serif;
-  font-size: 1.6rem;
-  font-weight: 800;
-  background: linear-gradient(135deg, var(--primary-light), var(--secondary));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-.stat-label { font-size: 0.8rem; color: var(--text-faint); }
-
 /* Categories */
 .categories-grid {
   display: grid;

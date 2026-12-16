@@ -49,7 +49,7 @@ const CompactProductCard = ({ product }) => {
       <Link to={`/products/${product._id}`} className="compact-product-card">
         <div className="image-wrapper">
           {imageUrl ? (
-            <img src={imageUrl} alt={product.name} className="product-image" />
+            <img src={imageUrl} alt={product.name} className="product-image" loading="lazy" decoding="async" />
           ) : (
             <div className="fallback">
               <span className="emoji">{getCategoryEmoji(product.category)}</span>

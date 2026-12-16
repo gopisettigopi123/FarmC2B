@@ -7,7 +7,7 @@ import HomeTopMenu from '../../components/HomeTopMenu/HomeTopMenu';
 import './Home.css';
 
 const CATEGORIES = [
-  { name: 'Vegetables', emoji: '🥦', color: '#16a34a' },
+  { name: 'Vegetables', emoji: '🥦', color: '#166534' },
   { name: 'Fruits', emoji: '🍎', color: '#dc2626' },
   { name: 'Grains', emoji: '🌾', color: '#d97706' },
   { name: 'Spices', emoji: '🌶️', color: '#b91c1c' },
@@ -50,7 +50,7 @@ const Home = () => {
             <span className="gradient-text">Directly from Farmers</span>
           </h1>
           <p className="hero-subtitle animate-fade" style={{ animationDelay: '0.2s' }}>
-            No middlemen. Real prices. Connect with verified farmers and get fresh produce directly to your doorstep.
+            Find fresh produce, compare farmer listings and arrange orders directly with the people who grow it.
           </p>
 
           {/* Search */}
@@ -70,17 +70,6 @@ const Home = () => {
             </div>
           </form>
 
-          {/* Stats */}
-          <div className="hero-stats animate-fade" style={{ animationDelay: '0.4s' }}>
-            {[['10K+', 'Farmers'], ['50K+', 'Products'], ['2L+', 'Happy Buyers'], ['98%', 'Fresh Quality']].map(
-              ([val, label]) => (
-                <div key={label} className="hero-stat">
-                  <span className="stat-val">{val}</span>
-                  <span className="stat-label">{label}</span>
-                </div>
-              )
-            )}
-          </div>
         </div>
       </section>
 
@@ -112,7 +101,7 @@ const Home = () => {
           <div className="section-header">
             <div>
               <h2 className="section-title">Featured Products</h2>
-              <p className="section-subtitle">Top-rated products from verified farmers</p>
+              <p className="section-subtitle">Fresh produce listed directly by local farmers</p>
             </div>
             <Link to="/products" className="btn btn-outline">
               View All <FiArrowRight />
@@ -149,7 +138,7 @@ const Home = () => {
           <div className="cta-box">
             <div className="cta-content">
               <h2>Are you a Farmer? 🧑‍🌾</h2>
-              <p>Join thousands of farmers already selling directly to buyers. No commission, more earnings.</p>
+              <p>List your harvest and connect directly with buyers looking for fresh produce.</p>
               <Link to="/register?role=farmer" className="btn btn-primary btn-lg">
                 Start Selling Today <FiArrowRight />
               </Link>
@@ -162,8 +151,8 @@ const Home = () => {
       <footer className="footer">
         <div className="container footer-inner">
           <div className="footer-brand">
-            <span className="logo-text"><span className="gradient-text">Agri</span>Direct</span>
-            <p>Connecting farmers and buyers directly, eliminating middlemen for a fairer agricultural economy.</p>
+            <span className="logo-text"><span className="gradient-text">Farm</span>C2B</span>
+            <p>A direct marketplace for farmers and buyers to find fresh produce and trade with confidence.</p>
           </div>
           <div className="footer-links">
             <div className="footer-col">
@@ -183,7 +172,7 @@ const Home = () => {
           </div>
         </div>
         <div className="footer-bottom">
-          <p>© {new Date().getFullYear()} AgriDirect. Built for farmers, by farmers.</p>
+          <p>© {new Date().getFullYear()} FarmC2B. Built for farmers and buyers.</p>
         </div>
       </footer>
     </main>

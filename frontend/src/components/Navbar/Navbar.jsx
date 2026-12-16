@@ -13,7 +13,7 @@ import './Navbar.css';
 const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuth();
   const { cartCount } = useCart();
-  const { theme, toggleTheme, isDark } = useTheme();
+  const { toggleTheme, isDark } = useTheme();
   const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -40,7 +40,7 @@ const Navbar = () => {
         <Link to="/" className="navbar-logo">
           <div className="logo-icon">🌾</div>
           <span className="logo-text">
-            <span className="gradient-text">Agri</span>Direct
+            <span className="gradient-text">Farm</span>C2B
           </span>
         </Link>
 
@@ -71,6 +71,7 @@ const Navbar = () => {
             onClick={toggleTheme}
             title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             aria-label="Toggle theme"
+            aria-pressed={isDark}
           >
             <div className={`theme-toggle-track ${isDark ? 'dark' : 'light'}`}>
               <div className="theme-toggle-thumb">
@@ -90,7 +91,11 @@ const Navbar = () => {
 
               {/* User Dropdown */}
               <div className="dropdown-wrapper">
-                <button className="user-menu-btn" onClick={() => setDropdownOpen(!dropdownOpen)}>
+                <button
+                  className="user-menu-btn"
+                  onClick={() => setDropdownOpen(!dropdownOpen)}
+                  aria-expanded={dropdownOpen}
+                >
                   <div className="avatar-placeholder avatar-sm" style={{ width: 36, height: 36, fontSize: '0.85rem' }}>
                     {getInitials(user?.name)}
                   </div>
@@ -109,7 +114,9 @@ const Navbar = () => {
                         <div className="dropdown-email">{user?.email}</div>
                         <div className="dropdown-role-tag">
                           <span className={`role-badge ${user?.role === 'farmer' ? 'farmer' : 'buyer'}`}>
-                            {user?.role === 'farmer' ? 'Verified Farmer' : 'Customer'}
+                            {user?.role === 'farmer'
+                              ? user.isVerified ? 'Verified Farmer' : 'Farmer'
+                              : 'Buyer'}
                           </span>
                         </div>
                       </div>
@@ -140,7 +147,13 @@ const Navbar = () => {
           )}
 
           {/* Mobile toggle */}
-          <button className="mobile-menu-btn" onClick={() => setMenuOpen(!menuOpen)}>
+          <button
+            className="mobile-menu-btn"
+            onClick={() => setMenuOpen(!menuOpen)}
+            aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-navigation"
+          >
             {menuOpen ? <FiX size={22} /> : <FiMenu size={22} />}
           </button>
         </div>
@@ -148,7 +161,7 @@ const Navbar = () => {
 
       {/* Mobile Menu */}
       {menuOpen && (
-        <div className="mobile-menu animate-fade">
+        <nav id="mobile-navigation" className="mobile-menu animate-fade" aria-label="Mobile navigation">
           <Link to="/" className="mobile-link">Home</Link>
           <Link to="/products" className="mobile-link">Marketplace</Link>
           <Link to="/pools" className="mobile-link">Bulk Pools</Link>
@@ -177,7 +190,7 @@ const Navbar = () => {
           <button className="mobile-link mobile-theme-btn" onClick={toggleTheme}>
             {isDark ? <><FiSun size={15} /> Switch to Light Mode</> : <><FiMoon size={15} /> Switch to Dark Mode</>}
           </button>
-        </div>
+        </nav>
       )}
     </header>
   );

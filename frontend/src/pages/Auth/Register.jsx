@@ -45,7 +45,7 @@ const Register = () => {
         <div className="auth-card animate-fade">
           <div className="auth-logo">
             <span style={{ fontSize: '2.5rem' }}>🌾</span>
-            <h1 className="auth-title">Join AgriDirect</h1>
+            <h1 className="auth-title">Join FarmC2B</h1>
             <p className="auth-subtitle">Create your account and start trading fresh produce</p>
           </div>
 

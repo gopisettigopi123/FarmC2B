@@ -1,4 +1,5 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { Suspense, lazy } from 'react';
 import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -6,24 +7,30 @@ import { ThemeProvider } from './context/ThemeContext';
 import Navbar from './components/Navbar/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
 
-// Pages
-import Home from './pages/Home/Home';
-import Login from './pages/Auth/Login';
-import Register from './pages/Auth/Register';
-import Products from './pages/Products/Products';
-import ProductDetail from './pages/ProductDetail/ProductDetail';
-import Dashboard from './pages/Dashboard/Dashboard';
-import Orders from './pages/Orders/Orders';
-import Cart from './pages/Cart/Cart';
-import Messages from './pages/Messages/Messages';
-import AddProduct from './pages/AddProduct/AddProduct';
-import FarmerProfile from './pages/FarmerProfile/FarmerProfile';
-import Profile from './pages/Profile/Profile';
-import MySellers from './pages/MySellers/MySellers';
-import MyCustomers from './pages/MyCustomers/MyCustomers';
-import Pools from './pages/Pools/Pools';
-import PoolDetail from './pages/Pools/PoolDetail';
-import CreatePool from './pages/Pools/CreatePool';
+const Home = lazy(() => import('./pages/Home/Home'));
+const Login = lazy(() => import('./pages/Auth/Login'));
+const Register = lazy(() => import('./pages/Auth/Register'));
+const Products = lazy(() => import('./pages/Products/Products'));
+const ProductDetail = lazy(() => import('./pages/ProductDetail/ProductDetail'));
+const Dashboard = lazy(() => import('./pages/Dashboard/Dashboard'));
+const Orders = lazy(() => import('./pages/Orders/Orders'));
+const Cart = lazy(() => import('./pages/Cart/Cart'));
+const Messages = lazy(() => import('./pages/Messages/Messages'));
+const AddProduct = lazy(() => import('./pages/AddProduct/AddProduct'));
+const FarmerProfile = lazy(() => import('./pages/FarmerProfile/FarmerProfile'));
+const Profile = lazy(() => import('./pages/Profile/Profile'));
+const MySellers = lazy(() => import('./pages/MySellers/MySellers'));
+const MyCustomers = lazy(() => import('./pages/MyCustomers/MyCustomers'));
+const Pools = lazy(() => import('./pages/Pools/Pools'));
+const PoolDetail = lazy(() => import('./pages/Pools/PoolDetail'));
+const CreatePool = lazy(() => import('./pages/Pools/CreatePool'));
+
+const PageLoading = () => (
+  <main className="page-wrapper route-loading" aria-live="polite" aria-busy="true">
+    <div className="spinner" role="status" aria-label="Loading page" />
+    <span>Loading page…</span>
+  </main>
+);
 
 function App() {
   return (
@@ -36,16 +43,17 @@ function App() {
             position="top-right"
             toastOptions={{
               style: {
-                background: '#111a14',
-                color: '#f0fdf4',
-                border: '1px solid #1f2d22',
-                borderRadius: '12px',
+                background: 'var(--bg-card)',
+                color: 'var(--text-primary)',
+                border: '1px solid var(--border)',
+                borderRadius: 'var(--radius)',
                 fontSize: '0.88rem',
               },
-              success: { iconTheme: { primary: '#22c55e', secondary: '#111a14' } },
-              error: { iconTheme: { primary: '#ef4444', secondary: '#111a14' } },
+              success: { iconTheme: { primary: '#22C55E', secondary: 'var(--bg-card)' } },
+              error: { iconTheme: { primary: '#ef4444', secondary: 'var(--bg-card)' } },
             }}
           />
+          <Suspense fallback={<PageLoading />}>
           <Routes>
             {/* Public */}
             <Route path="/" element={<Home />} />
@@ -106,12 +114,13 @@ function App() {
             {/* 404 */}
             <Route path="*" element={
               <div className="page-wrapper empty-state">
-                <div className="empty-state-icon">🌾</div>
+                <div className="empty-state-icon" aria-hidden="true">🌾</div>
                 <h3>Page not found</h3>
-                <a href="/" className="btn btn-primary">Go Home</a>
+                <Link to="/" className="btn btn-primary">Go Home</Link>
               </div>
             } />
           </Routes>
+          </Suspense>
           </CartProvider>
         </AuthProvider>
       </ThemeProvider>

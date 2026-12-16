@@ -110,7 +110,7 @@ app.use('/api/pools', poolRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
-  res.json({ success: true, message: '🌾 AgriDirect API is running', timestamp: new Date().toISOString() });
+  res.json({ success: true, message: 'FarmC2B API is running', timestamp: new Date().toISOString() });
 });
 
 // 404 handler
@@ -123,7 +123,7 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 server.listen(PORT, () => {
-  console.log(`🚀 AgriDirect Server running on http://localhost:${PORT}`);
+  console.log(`FarmC2B server running on http://localhost:${PORT}`);
   console.log(`📡 Socket.io ready`);
   console.log(`🌍 Environment: ${process.env.NODE_ENV}`);
 });

@@ -40,7 +40,7 @@ const Login = () => {
           <div className="auth-logo">
             <span style={{ fontSize: '2.5rem' }}>🌾</span>
             <h1 className="auth-title">Welcome back</h1>
-            <p className="auth-subtitle">Sign in to your AgriDirect account</p>
+            <p className="auth-subtitle">Sign in to your FarmC2B account</p>
           </div>
 
           <form onSubmit={handleSubmit} className="auth-form">

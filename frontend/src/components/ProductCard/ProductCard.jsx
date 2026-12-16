@@ -25,7 +25,7 @@ const ProductCard = ({ product }) => {
     <Link to={`/products/${product._id}`} className="product-card">
       <div className="product-card-image-wrapper">
         {imageUrl ? (
-          <img src={imageUrl} alt={product.name} className="product-card-image" />
+          <img src={imageUrl} alt={product.name} className="product-card-image" loading="lazy" decoding="async" />
         ) : (
           <div className="product-card-image-fallback">
             <span className="product-emoji">{getCategoryEmoji(product.category)}</span>

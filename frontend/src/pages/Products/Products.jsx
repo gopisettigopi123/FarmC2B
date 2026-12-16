@@ -84,7 +84,7 @@ const Products = () => {
         <div className="products-header">
           <div className="container">
             <h1 className="section-title">Marketplace</h1>
-            <p className="section-subtitle">{total} products available from verified farmers</p>
+            <p className="section-subtitle">{total} products available directly from farmers</p>
 
             {/* Search bar */}
             <form onSubmit={handleSearch} className="products-search">
