@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -14,12 +14,7 @@ const Cart = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-
-  // Calculate deposit requirements
-  const prepayItems = cartItems.filter(i => i.isPreOrder);
-  const prepayTotal = prepayItems.reduce((sum, item) => {
-    return sum + (item.price * item.cartQty * (item.depositPercentage || 20) / 100);
-  }, 0);
+  const checkoutKey = useRef(globalThis.crypto.randomUUID());
   
   const [address, setAddress] = useState({
     name: user?.name || '',
@@ -41,15 +36,14 @@ const Cart = () => {
 
     setLoading(true);
     try {
-      // Group by farmer for single order (simplified: use first item's farmer)
       const items = cartItems.map((item) => ({
         product: item._id,
         quantity: item.cartQty,
       }));
 
-      await orderService.place({ items, deliveryAddress: address, paymentMethod: 'COD' });
+      await orderService.place({ items, deliveryAddress: address, paymentMethod: 'COD' }, checkoutKey.current);
       clearCart();
-      toast.success('Order placed successfully! 🎉');
+      toast.success('Your orders have been placed with the farmers!');
       navigate('/orders');
     } catch (err) {
       toast.error(err.response?.data?.message || 'Failed to place order');
@@ -93,7 +87,7 @@ const Cart = () => {
                   <div className="cart-item-price">₹{item.price}/{item.priceUnit}</div>
                   {item.isPreOrder && (
                     <div className="preorder-badge-inline">
-                      🌟 Pre-order ({item.depositPercentage || 20}% Deposit required)
+                      🌟 Pre-order · payment on delivery
                     </div>
                   )}
                 </div>
@@ -169,23 +163,9 @@ const Cart = () => {
                 <span>Grand Total</span>
                 <span>₹{cartTotal.toLocaleString()}</span>
               </div>
-              
-              {prepayTotal > 0 && (
-                <div className="deposit-highlight animate-fade">
-                  <div className="summary-row">
-                    <span>Booking Deposit (Pay Now)</span>
-                    <strong className="text-success">₹{prepayTotal.toLocaleString()}</strong>
-                  </div>
-                  <div className="summary-row">
-                    <span>Balance at Harvest</span>
-                    <span className="text-secondary">₹{(cartTotal - prepayTotal).toLocaleString()}</span>
-                  </div>
-                </div>
-              )}
-
               <div className="summary-method">
                 <span className="badge badge-yellow">
-                  {prepayTotal > 0 ? '📝 Pay Deposit + COD Balance' : '💵 Pay on Delivery (COD)'}
+                  💵 Pay on Delivery (COD)
                 </span>
               </div>
               <button

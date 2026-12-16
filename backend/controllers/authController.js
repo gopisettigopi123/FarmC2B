@@ -13,14 +13,19 @@ exports.register = async (req, res, next) => {
   try {
     const { name, email, password, role, phone, farmName, farmLocation, farmDescription } = req.body;
 
+    if (role && !['buyer', 'farmer'].includes(role)) {
+      return res.status(400).json({ success: false, message: 'Registration role must be buyer or farmer' });
+    }
+
     // Check if user exists
     const userExists = await User.findOne({ email });
     if (userExists) {
       return res.status(400).json({ success: false, message: 'Email already registered' });
     }
 
-    const userData = { name, email, password, role: role || 'buyer', phone };
-    if (role === 'farmer') {
+    const assignedRole = role || 'buyer';
+    const userData = { name, email, password, role: assignedRole, phone };
+    if (assignedRole === 'farmer') {
       userData.farmName = farmName;
       userData.farmLocation = farmLocation;
       userData.farmDescription = farmDescription;

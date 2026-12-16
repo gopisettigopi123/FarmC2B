@@ -14,7 +14,7 @@ const Messages = () => {
   const { userId: chatUserId } = useParams();
   const [searchParams] = useSearchParams();
   const queryProductId = searchParams.get('productId');
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const navigate = useNavigate();
 
   const [conversations, setConversations] = useState([]);
@@ -69,8 +69,7 @@ const Messages = () => {
 
   // Socket.io
   useEffect(() => {
-    socketRef.current = io(SOCKET_URL);
-    socketRef.current.emit('join', user._id);
+    socketRef.current = io(SOCKET_URL, { auth: { token } });
 
     socketRef.current.on('receiveMessage', async (data) => {
       const chatRef = activeChatRef.current;
@@ -79,7 +78,7 @@ const Messages = () => {
         (chatRef.productId ? data.product === chatRef.productId : !data.product)
       );
       if (isForActiveChat) {
-        setMessages((prev) => [...prev, data]);
+        setMessages((prev) => prev.some((message) => message._id === data._id) ? prev : [...prev, data]);
       }
       
       // Update conversations list with local optimistic update or silent refresh
@@ -101,7 +100,7 @@ const Messages = () => {
     return () => {
       socketRef.current.disconnect();
     };
-  }, [user._id]);
+  }, [token, user._id]);
 
   // Fetch conversations safely
   const { execute: fetchConvos } = useApi(messageService.getConversations);
@@ -168,13 +167,6 @@ const Messages = () => {
       setMessages((prev) => [...prev, sent]);
       setNewMessage('');
 
-      // Emit via socket
-      socketRef.current.emit('sendMessage', {
-        ...sent,
-        receiverId: activeChat.userId,
-        productId: activeChat.productId
-      });
-
       // Refresh conversations list to show new message preview
       messageService.getConversations().then((res) => setConversations(res.data.conversations)).catch(() => {});
     } catch {
@@ -230,11 +222,6 @@ const Messages = () => {
       setMessages((prev) => [...prev, sent]);
       setAudioBlob(null);
       
-      socketRef.current.emit('sendMessage', {
-        ...sent,
-        receiverId: activeChat.userId,
-        productId: activeChat.productId
-      });
       messageService.getConversations().then((cRes) => setConversations(cRes.data.conversations)).catch(() => {});
     } catch {
       toast.error('Failed to send voice message');

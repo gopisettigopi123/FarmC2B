@@ -31,7 +31,6 @@ const Orders = () => {
   const [reviewingItem, setReviewingItem] = useState(null); // {productId, orderId, farmerId, name}
   const [reviewData, setReviewData] = useState({ rating: 5, comment: '', title: '' });
   const [reviewLoading, setReviewLoading] = useState(false);
-  const [escrowLoading, setEscrowLoading] = useState(false);
 
   const fetchOrders = async () => {
     setLoading(true);
@@ -82,20 +81,6 @@ const Orders = () => {
       toast.error(err.response?.data?.message || 'Failed to submit review');
     } finally {
       setReviewLoading(false);
-    }
-  };
-
-  const handleReleaseEscrow = async (orderId) => {
-    if (!window.confirm('Are you sure you want to release the funds? Only do this if you have received the products.')) return;
-    setEscrowLoading(true);
-    try {
-      await orderService.releaseEscrow(orderId);
-      toast.success('Funds released to farmer!');
-      fetchOrders();
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to release funds');
-    } finally {
-      setEscrowLoading(false);
     }
   };
 
@@ -270,35 +255,6 @@ const Orders = () => {
                     <strong>Total: ₹{selectedOrder.totalAmount.toLocaleString()}</strong>
                   </div>
                 </div>
-
-                {/* Escrow Hub */}
-                {selectedOrder.isPreOrder && (
-                  <div className="od-section escrow-section animate-slide">
-                    <h4>🛡️ Escrow Security</h4>
-                    <div className={`escrow-status-pill status-${selectedOrder.escrowStatus.toLowerCase()}`}>
-                      Status: {selectedOrder.escrowStatus}
-                    </div>
-                    {selectedOrder.paymentPhases?.map(p => (
-                      <div key={p.phase} className="payment-phase-row">
-                        <span>{p.phase} Payment:</span>
-                        <strong className={p.isPaid ? 'text-success' : 'text-warning'}>
-                          ₹{p.amount?.toLocaleString()} {p.isPaid ? '(Paid)' : '(Pending)'}
-                        </strong>
-                      </div>
-                    ))}
-                    
-                    {user?.role === 'buyer' && selectedOrder.status === 'Delivered' && selectedOrder.escrowStatus === 'Locked' && (
-                      <button 
-                        className="btn btn-primary btn-sm w-full" 
-                        onClick={() => handleReleaseEscrow(selectedOrder._id)}
-                        disabled={escrowLoading}
-                        style={{marginTop: 10}}
-                      >
-                        {escrowLoading ? 'Releasing...' : 'Release Funds to Farmer'}
-                      </button>
-                    )}
-                  </div>
-                )}
 
                 {/* Delivery Address */}
                 {selectedOrder.deliveryAddress && (

@@ -1,95 +1,182 @@
 const Order = require('../models/Order');
 const Product = require('../models/Product');
+const mongoose = require('mongoose');
 
 // @desc    Place new order
 // @route   POST /api/orders
 // @access  Private (Buyer)
 exports.placeOrder = async (req, res, next) => {
+  const adjustedInventory = [];
+  const createdOrders = [];
+
   try {
     const { items, deliveryAddress, paymentMethod, notes } = req.body;
+    const checkoutKey = req.get('Idempotency-Key');
 
-    if (!items || items.length === 0) {
+    if (!Array.isArray(items) || items.length === 0 || items.length > 100) {
       return res.status(400).json({ success: false, message: 'No items in order' });
     }
+    if (checkoutKey && (typeof checkoutKey !== 'string' || checkoutKey.length < 16 || checkoutKey.length > 100)) {
+      return res.status(400).json({ success: false, message: 'Invalid checkout request key' });
+    }
+    if (paymentMethod && paymentMethod !== 'COD') {
+      return res.status(400).json({ success: false, message: 'Online payments are not available' });
+    }
 
-    // Validate and enrich items
-    let totalAmount = 0;
-    let farmerId;
-    let containsPreOrder = false;
-    let depositAmount = 0;
-    const enrichedItems = [];
+    if (checkoutKey) {
+      const previousOrders = await Order.find({ buyer: req.user._id, checkoutKey })
+        .populate('buyer', 'name email phone')
+        .populate('farmer', 'name farmName phone');
+      if (previousOrders.length) {
+        return res.status(200).json({ success: true, orders: previousOrders, replayed: true });
+      }
+    }
 
     for (const item of items) {
-      const product = await Product.findById(item.product);
+      if (!item || !mongoose.isValidObjectId(item.product)) {
+        return res.status(400).json({ success: false, message: 'Each order item must have a valid product' });
+      }
+      if (!Number.isSafeInteger(item.quantity) || item.quantity < 1) {
+        return res.status(400).json({ success: false, message: 'Order quantities must be positive whole numbers' });
+      }
+    }
+
+    const requestedQuantities = new Map();
+    for (const item of items) {
+      const productId = item.product.toString();
+      requestedQuantities.set(productId, (requestedQuantities.get(productId) || 0) + item.quantity);
+    }
+
+    const products = await Product.find({ _id: { $in: [...requestedQuantities.keys()] } });
+    const productsById = new Map(products.map((product) => [product._id.toString(), product]));
+    const ordersByFarmer = new Map();
+
+    for (const [productId, quantity] of requestedQuantities) {
+      const product = productsById.get(productId);
       if (!product) {
-        return res.status(404).json({ success: false, message: `Product ${item.product} not found` });
+        return res.status(404).json({ success: false, message: `Product ${productId} not found` });
       }
-      if (!product.isAvailable || product.quantity < item.quantity) {
-        return res.status(400).json({ success: false, message: `Insufficient stock for ${product.name}` });
+      if (!Number.isFinite(product.price) || product.price <= 0) {
+        return res.status(400).json({ success: false, message: `Invalid price for ${product.name}` });
+      }
+      if (!product.isAvailable || product.quantity < quantity) {
+        return res.status(409).json({ success: false, message: `Insufficient stock for ${product.name}` });
+      }
+      if (!Number.isFinite(product.minimumOrderQuantity) || quantity < product.minimumOrderQuantity) {
+        return res.status(400).json({
+          success: false,
+          message: `Minimum order for ${product.name} is ${product.minimumOrderQuantity}`,
+        });
       }
 
-      farmerId = product.farmer;
-      const linePrice = product.price * item.quantity;
-      totalAmount += linePrice;
-
-      enrichedItems.push({
+      const farmerId = product.farmer.toString();
+      if (!ordersByFarmer.has(farmerId)) {
+        ordersByFarmer.set(farmerId, { farmer: product.farmer, items: [], totalAmount: 0, isPreOrder: false });
+      }
+      const orderGroup = ordersByFarmer.get(farmerId);
+      const lineTotal = product.price * quantity;
+      if (!Number.isFinite(lineTotal) || !Number.isFinite(orderGroup.totalAmount + lineTotal)) {
+        return res.status(400).json({ success: false, message: 'Order total is invalid' });
+      }
+      orderGroup.totalAmount += lineTotal;
+      orderGroup.isPreOrder = orderGroup.isPreOrder || product.isPreOrder;
+      orderGroup.items.push({
         product: product._id,
         name: product.name,
         image: product.images[0] || '',
         price: product.price,
-        quantity: item.quantity,
+        quantity,
         priceUnit: product.priceUnit,
         farmer: product.farmer,
       });
+    }
 
-      // Check for pre-order
-      if (product.isPreOrder) {
-        containsPreOrder = true;
-        const deposit = (linePrice * (product.depositPercentage || 20)) / 100;
-        depositAmount += deposit;
+    for (const [productId, quantity] of requestedQuantities) {
+      const product = productsById.get(productId);
+      const updatedProduct = await Product.findOneAndUpdate(
+        {
+          _id: product._id,
+          farmer: product.farmer,
+          price: product.price,
+          minimumOrderQuantity: product.minimumOrderQuantity,
+          isAvailable: true,
+          quantity: { $gte: quantity },
+        },
+        { $inc: { quantity: -quantity, soldCount: quantity } },
+        { new: true }
+      );
+      if (!updatedProduct) {
+        const error = new Error(`Stock or price changed for ${product.name}; please review your cart`);
+        error.statusCode = 409;
+        throw error;
       }
-
-      // Deduct stock (even for pre-orders, we reserve the 'future' stock)
-      await Product.findByIdAndUpdate(product._id, {
-        $inc: { quantity: -item.quantity, soldCount: item.quantity },
-      });
+      adjustedInventory.push({ productId: product._id, quantity });
     }
 
-    const phases = [];
-    if (containsPreOrder) {
-      phases.push({
-        phase: 'Deposit',
-        amount: depositAmount,
-        isPaid: paymentMethod === 'Online',
-        paidAt: paymentMethod === 'Online' ? new Date() : null,
+    const orders = [];
+    const sortedGroups = [...ordersByFarmer.entries()].sort(([farmerA], [farmerB]) => farmerA.localeCompare(farmerB));
+    for (const [, group] of sortedGroups) {
+      const order = await Order.create({
+        buyer: req.user._id,
+        farmer: group.farmer,
+        ...(checkoutKey ? { checkoutKey } : {}),
+        items: group.items,
+        totalAmount: group.totalAmount,
+        deliveryAddress,
+        paymentMethod: 'COD',
+        isPreOrder: group.isPreOrder,
+        notes,
       });
-      phases.push({
-        phase: 'Final',
-        amount: totalAmount - depositAmount,
-        isPaid: false,
-      });
+      createdOrders.push(order._id);
+      orders.push(order);
     }
 
-    const order = await Order.create({
-      buyer: req.user._id,
-      farmer: farmerId,
-      items: enrichedItems,
-      totalAmount,
-      deliveryAddress,
-      paymentMethod: paymentMethod || 'COD',
-      isPreOrder: containsPreOrder,
-      escrowStatus: containsPreOrder ? 'Locked' : 'None',
-      paymentPhases: phases,
-      notes,
-    });
-
-    await order.populate([
+    await Promise.all(orders.map((order) => order.populate([
       { path: 'buyer', select: 'name email phone' },
       { path: 'farmer', select: 'name farmName phone' },
-    ]);
+    ])));
 
-    res.status(201).json({ success: true, order });
+    res.status(201).json({ success: true, orders, ...(orders.length === 1 ? { order: orders[0] } : {}) });
   } catch (error) {
+    const cleanupErrors = [];
+    let ordersRemoved = true;
+    if (createdOrders.length) {
+      try {
+        await Order.deleteMany({ _id: { $in: createdOrders } });
+      } catch (cleanupError) {
+        ordersRemoved = false;
+        cleanupErrors.push(cleanupError);
+      }
+    }
+    if (ordersRemoved && adjustedInventory.length) {
+      await Promise.all(adjustedInventory.map(async ({ productId, quantity }) => {
+        try {
+          const result = await Product.updateOne(
+            { _id: productId },
+            { $inc: { quantity, soldCount: -quantity } }
+          );
+          if (result.matchedCount !== 1) {
+            cleanupErrors.push(new Error(`Product ${productId} was not found while restoring inventory`));
+          }
+        } catch (cleanupError) {
+          cleanupErrors.push(cleanupError);
+        }
+      }));
+    }
+    if (cleanupErrors.length) {
+      return next(new Error(`Checkout failed and inventory/order cleanup was incomplete: ${cleanupErrors[0].message}`));
+    }
+    if (error.code === 11000 && req.get('Idempotency-Key')) {
+      const previousOrders = await Order.find({
+        buyer: req.user._id,
+        checkoutKey: req.get('Idempotency-Key'),
+      })
+        .populate('buyer', 'name email phone')
+        .populate('farmer', 'name farmName phone');
+      if (previousOrders.length) {
+        return res.status(200).json({ success: true, orders: previousOrders, replayed: true });
+      }
+    }
     next(error);
   }
 };
@@ -170,31 +257,53 @@ exports.updateOrderStatus = async (req, res, next) => {
     const isFarmerOwner = order.farmer.toString() === req.user._id.toString();
     const isBuyer = order.buyer.toString() === req.user._id.toString();
 
-    // Farmers can accept/reject/ship/deliver; buyers can cancel pending orders
     if (!isFarmerOwner && !isBuyer) {
       return res.status(403).json({ success: false, message: 'Not authorized' });
     }
 
-    const validTransitions = {
-      farmer: ['Accepted', 'Rejected', 'Shipped', 'Delivered', 'Harvested'],
-      buyer: ['Cancelled'],
-    };
+    const validNextStatuses = isFarmerOwner
+      ? {
+          Pending: ['Accepted', 'Rejected'],
+          Accepted: order.isPreOrder ? ['Harvested'] : ['Shipped'],
+          Harvested: ['Shipped'],
+          Shipped: ['Delivered'],
+        }[order.status] || []
+      : order.status === 'Pending' ? ['Cancelled'] : [];
 
-    const role = isFarmerOwner ? 'farmer' : 'buyer';
-    if (!validTransitions[role].includes(status)) {
+    if (!validNextStatuses.includes(status)) {
       return res.status(400).json({ success: false, message: 'Invalid status transition' });
     }
 
-    order.status = status;
-    if (cancelReason) order.cancelReason = cancelReason;
-    if (trackingInfo) order.trackingInfo = trackingInfo;
+    const updates = { status };
+    if (cancelReason) updates.cancelReason = cancelReason;
+    if (trackingInfo) updates.trackingInfo = trackingInfo;
     if (status === 'Delivered') {
-      order.isDelivered = true;
-      order.deliveredAt = new Date();
+      updates.isDelivered = true;
+      updates.deliveredAt = new Date();
     }
 
-    await order.save();
-    res.json({ success: true, order });
+    const updatedOrder = await Order.findOneAndUpdate(
+      { _id: order._id, status: order.status },
+      { $set: updates },
+      { new: true, runValidators: true }
+    );
+    if (!updatedOrder) {
+      return res.status(409).json({ success: false, message: 'Order status changed; refresh and try again' });
+    }
+
+    if (status === 'Rejected' || status === 'Cancelled') {
+      for (const item of order.items) {
+        const result = await Product.updateOne(
+          { _id: item.product },
+          { $inc: { quantity: item.quantity, soldCount: -item.quantity } }
+        );
+        if (result.matchedCount !== 1) {
+          throw new Error(`Product ${item.product} was not found while restoring inventory`);
+        }
+      }
+    }
+
+    res.json({ success: true, order: updatedOrder });
   } catch (error) {
     next(error);
   }
@@ -222,23 +331,8 @@ exports.getFarmerStats = async (req, res, next) => {
 // @route   POST /api/orders/:id/release-escrow
 // @access  Private (Buyer or Admin)
 exports.releaseEscrow = async (req, res, next) => {
-  try {
-    const order = await Order.findById(req.params.id);
-    if (!order) return res.status(404).json({ success: false, message: 'Order not found' });
-
-    if (order.buyer.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
-      return res.status(403).json({ success: false, message: 'Not authorized' });
-    }
-
-    if (order.status !== 'Delivered') {
-      return res.status(400).json({ success: false, message: 'Can only release escrow after delivery confirmation' });
-    }
-
-    order.escrowStatus = 'Released';
-    await order.save();
-
-    res.json({ success: true, message: 'Funds released from escrow', order });
-  } catch (error) {
-    next(error);
-  }
+  res.status(410).json({
+    success: false,
+    message: 'Escrow and online payments are disabled until a verified payment provider is integrated',
+  });
 };

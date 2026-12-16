@@ -1,6 +1,7 @@
 const express = require('express');
 const http = require('http');
 const { Server } = require('socket.io');
+const jwt = require('jsonwebtoken');
 const dotenv = require('dotenv');
 const cors = require('cors');
 const morgan = require('morgan');
@@ -11,6 +12,9 @@ dotenv.config();
 
 const connectDB = require('./config/db');
 const errorHandler = require('./middleware/errorHandler');
+const User = require('./models/User');
+const Message = require('./models/Message');
+const mongoose = require('mongoose');
 
 // Routes
 const authRoutes = require('./routes/authRoutes');
@@ -33,40 +37,53 @@ const io = new Server(server, {
     methods: ['GET', 'POST'],
   },
 });
+app.set('io', io);
 
-// Store connected users: userId -> socketId
-const onlineUsers = {};
+const onlineUsers = new Map();
+
+io.use(async (socket, next) => {
+  let decoded;
+  try {
+    decoded = jwt.verify(socket.handshake.auth?.token, process.env.JWT_SECRET);
+  } catch {
+    return next(new Error('Unauthorized'));
+  }
+
+  try {
+    const user = await User.findById(decoded.id).select('_id isActive');
+    if (!user || !user.isActive) {
+      return next(new Error('Unauthorized'));
+    }
+    socket.data.userId = user._id.toString();
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
 
 io.on('connection', (socket) => {
-  console.log(`🔌 Socket connected: ${socket.id}`);
+  const userId = socket.data.userId;
+  socket.join(userId);
+  if (!onlineUsers.has(userId)) onlineUsers.set(userId, new Set());
+  onlineUsers.get(userId).add(socket.id);
+  io.emit('onlineUsers', [...onlineUsers.keys()]);
 
-  socket.on('join', (userId) => {
-    onlineUsers[userId] = socket.id;
-    io.emit('onlineUsers', Object.keys(onlineUsers));
-    console.log(`👤 User ${userId} joined`);
-  });
-
-  socket.on('sendMessage', (data) => {
-    const receiverSocketId = onlineUsers[data.receiverId];
-    if (receiverSocketId) {
-      io.to(receiverSocketId).emit('receiveMessage', data);
-    }
-  });
-
-  socket.on('typing', ({ senderId, receiverId, isTyping }) => {
-    const receiverSocketId = onlineUsers[receiverId];
-    if (receiverSocketId) {
-      io.to(receiverSocketId).emit('typing', { senderId, isTyping });
-    }
+  socket.on('typing', (data = {}) => {
+    if (!data || typeof data !== 'object') return;
+    const { receiverId, isTyping } = data;
+    if (typeof receiverId !== 'string' || !mongoose.isValidObjectId(receiverId)) return;
+    const recipientId = new mongoose.Types.ObjectId(receiverId).toString();
+    if (recipientId === userId) return;
+    io.to(recipientId).emit('typing', { senderId: userId, isTyping: Boolean(isTyping) });
   });
 
   socket.on('disconnect', () => {
-    const userId = Object.keys(onlineUsers).find((k) => onlineUsers[k] === socket.id);
-    if (userId) {
-      delete onlineUsers[userId];
-      io.emit('onlineUsers', Object.keys(onlineUsers));
+    const sockets = onlineUsers.get(userId);
+    if (sockets) {
+      sockets.delete(socket.id);
+      if (sockets.size === 0) onlineUsers.delete(userId);
+      io.emit('onlineUsers', [...onlineUsers.keys()]);
     }
-    console.log(`🔌 Socket disconnected: ${socket.id}`);
   });
 });
 

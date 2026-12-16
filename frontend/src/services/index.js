@@ -25,11 +25,12 @@ export const productService = {
 };
 
 export const orderService = {
-  place: (data) => api.post('/orders', data),
+  place: (data, checkoutKey) => api.post('/orders', data, {
+    headers: { 'Idempotency-Key': checkoutKey },
+  }),
   getAll: (params) => api.get('/orders', { params }),
   getOne: (id) => api.get(`/orders/${id}`),
   updateStatus: (id, data) => api.put(`/orders/${id}/status`, data),
-  releaseEscrow: (id) => api.post(`/orders/${id}/release-escrow`),
   getFarmerStats: () => api.get('/orders/stats/farmer'),
 };
 

@@ -1,9 +1,8 @@
 const rateLimit = require('express-rate-limit');
 
-// Chat Limiter: Very relaxed limits for messaging to support real-time interaction
 const chatLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 5000, // Extremely high limit for development/testing
+  max: 120,
   message: {
     success: false,
     message: 'Message rate limit exceeded, please slow down'
@@ -12,10 +11,9 @@ const chatLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-// General Limiter: Per user request, making this very permissive
 const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 2000, // Increased from 200 to 2000
+  max: 300,
   message: {
     success: false,
     message: 'Too many requests, please try again later'
@@ -24,7 +22,32 @@ const generalLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  skipSuccessfulRequests: true,
+  message: {
+    success: false,
+    message: 'Too many authentication attempts. Please try again later',
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+const orderLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  message: {
+    success: false,
+    message: 'Too many checkout attempts. Please try again later',
+  },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 module.exports = {
   chatLimiter,
-  generalLimiter
+  generalLimiter,
+  authLimiter,
+  orderLimiter,
 };

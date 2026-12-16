@@ -61,6 +61,10 @@ exports.sendMessage = async (req, res, next) => {
     await message.populate('sender', 'name avatar role');
     await message.populate('receiver', 'name avatar role');
 
+    req.app.get('io')
+      .to(message.receiver._id.toString())
+      .to(message.sender._id.toString())
+      .emit('receiveMessage', message);
     res.status(201).json({ success: true, message });
   } catch (error) {
     next(error);
@@ -100,6 +104,10 @@ exports.sendVoiceMessage = async (req, res, next) => {
     await message.populate('sender', 'name avatar role');
     await message.populate('receiver', 'name avatar role');
 
+    req.app.get('io')
+      .to(message.receiver._id.toString())
+      .to(message.sender._id.toString())
+      .emit('receiveMessage', message);
     res.status(201).json({ success: true, message });
   } catch (error) {
     next(error);

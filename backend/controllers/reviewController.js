@@ -1,6 +1,7 @@
 const Review = require('../models/Review');
 const Order = require('../models/Order');
 const User = require('../models/User');
+const mongoose = require('mongoose');
 
 // @desc    Create review
 // @route   POST /api/reviews
@@ -8,6 +9,14 @@ const User = require('../models/User');
 exports.createReview = async (req, res, next) => {
   try {
     const { farmerId, productId, orderId, rating, comment, title } = req.body;
+
+    if (
+      !mongoose.isValidObjectId(orderId) ||
+      !mongoose.isValidObjectId(productId) ||
+      !mongoose.isValidObjectId(farmerId)
+    ) {
+      return res.status(400).json({ success: false, message: 'A valid order, product, and farmer are required' });
+    }
 
     // Verify the order belongs to this buyer and is delivered
     const order = await Order.findById(orderId);
@@ -21,15 +30,32 @@ exports.createReview = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Can only review after delivery' });
     }
 
+    const purchasedItem = order.items.find((item) => item.product.toString() === productId.toString());
+    if (!purchasedItem) {
+      return res.status(400).json({ success: false, message: 'The reviewed product was not part of this order' });
+    }
+    const actualFarmerId = purchasedItem.farmer || order.farmer;
+    if (actualFarmerId.toString() !== farmerId.toString()) {
+      return res.status(400).json({ success: false, message: 'The farmer does not match the purchased product' });
+    }
+    const farmer = await User.findById(actualFarmerId).select('role');
+    if (!farmer || farmer.role !== 'farmer') {
+      return res.status(400).json({ success: false, message: 'Reviews can only be submitted for a farmer' });
+    }
+
     // Check duplicate review
-    const existing = await Review.findOne({ reviewer: req.user._id, order: orderId });
+    const existing = await Review.findOne({
+      reviewer: req.user._id,
+      order: orderId,
+      product: productId,
+    });
     if (existing) {
       return res.status(400).json({ success: false, message: 'You have already reviewed this order' });
     }
 
     const review = await Review.create({
       reviewer: req.user._id,
-      farmer: farmerId,
+      farmer: actualFarmerId,
       product: productId,
       order: orderId,
       rating,

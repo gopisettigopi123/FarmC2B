@@ -9,7 +9,7 @@ import './MessageModal.css';
 const SOCKET_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
 
 const MessageModal = ({ farmerId, farmerName, productId, onClose }) => {
-  const { user } = useAuth();
+  const { user, token } = useAuth();
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
   const [loading, setLoading] = useState(false);
@@ -31,16 +31,15 @@ const MessageModal = ({ farmerId, farmerName, productId, onClose }) => {
 
   // Socket handling for real‑time updates
   useEffect(() => {
-    socketRef.current = io(SOCKET_URL);
-    socketRef.current.emit('join', user._id);
+    socketRef.current = io(SOCKET_URL, { auth: { token } });
     socketRef.current.on('receiveMessage', (data) => {
       // Only add messages relevant to this conversation
       if (data.sender._id === farmerId || data.receiver._id === farmerId) {
-        setMessages((prev) => [...prev, data]);
+        setMessages((prev) => prev.some((message) => message._id === data._id) ? prev : [...prev, data]);
       }
     });
     return () => socketRef.current.disconnect();
-  }, [farmerId, user._id]);
+  }, [farmerId, token, user._id]);
 
   // Auto‑scroll to bottom
   useEffect(() => {
@@ -58,7 +57,6 @@ const MessageModal = ({ farmerId, farmerName, productId, onClose }) => {
       });
       setMessages((prev) => [...prev, res.data.message]);
       setNewMessage('');
-      socketRef.current.emit('sendMessage', { ...res.data.message, receiverId: farmerId, productId });
     } catch (err) {
       console.error(err);
     }
@@ -94,7 +92,6 @@ const MessageModal = ({ farmerId, farmerName, productId, onClose }) => {
       const res = await messageService.sendVoice(form);
       setMessages((prev) => [...prev, res.data.message]);
       setAudioBlob(null);
-      socketRef.current.emit('sendMessage', { ...res.data.message, receiverId: farmerId, productId });
     } catch (err) {
       console.error(err);
     }

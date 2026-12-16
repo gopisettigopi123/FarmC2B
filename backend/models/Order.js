@@ -21,6 +21,7 @@ const orderSchema = new mongoose.Schema(
       ref: 'User',
       required: true,
     },
+    checkoutKey: { type: String, maxlength: 100 },
     farmer: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
@@ -76,6 +77,11 @@ const orderSchema = new mongoose.Schema(
     trackingInfo: { type: String },
   },
   { timestamps: true }
+);
+
+orderSchema.index(
+  { buyer: 1, farmer: 1, checkoutKey: 1 },
+  { unique: true, partialFilterExpression: { checkoutKey: { $type: 'string' } } }
 );
 
 module.exports = mongoose.model('Order', orderSchema);
