@@ -24,6 +24,9 @@ const MyCustomers = lazy(() => import('./pages/MyCustomers/MyCustomers'));
 const Pools = lazy(() => import('./pages/Pools/Pools'));
 const PoolDetail = lazy(() => import('./pages/Pools/PoolDetail'));
 const CreatePool = lazy(() => import('./pages/Pools/CreatePool'));
+const Requirements = lazy(() => import('./pages/Requirements/Requirements'));
+const RequirementDetail = lazy(() => import('./pages/Requirements/RequirementDetail'));
+const NegotiationDetail = lazy(() => import('./pages/Negotiations/NegotiationDetail'));
 
 const PageLoading = () => (
   <main className="page-wrapper route-loading" aria-live="polite" aria-busy="true">
@@ -63,6 +66,8 @@ function App() {
             <Route path="/products/:id" element={<ProductDetail />} />
             <Route path="/pools" element={<Pools />} />
             <Route path="/pools/:id" element={<PoolDetail />} />
+            <Route path="/requirements" element={<Requirements />} />
+            <Route path="/requirements/:id" element={<RequirementDetail />} />
 
             {/* Protected - any auth user */}
             <Route path="/dashboard" element={
@@ -79,6 +84,9 @@ function App() {
             } />
             <Route path="/messages/:userId" element={
               <ProtectedRoute><Messages /></ProtectedRoute>
+            } />
+            <Route path="/negotiations/:id" element={
+              <ProtectedRoute><NegotiationDetail /></ProtectedRoute>
             } />
 
             {/* Buyer only */}

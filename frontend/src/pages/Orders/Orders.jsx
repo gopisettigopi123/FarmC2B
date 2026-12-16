@@ -195,7 +195,7 @@ const Orders = () => {
                         <span className="od-item-name">{item.name}</span>
                         <span className="od-item-qty">{item.quantity} {item.priceUnit}</span>
                         <span className="od-item-price">₹{(item.price * item.quantity).toLocaleString()}</span>
-                        {user?.role === 'buyer' && selectedOrder.status === 'Delivered' && (
+                        {user?.role === 'buyer' && selectedOrder.status === 'Delivered' && item.product && (
                           <button 
                             className="btn btn-sm btn-outline-secondary" 
                             style={{marginLeft: 10}}

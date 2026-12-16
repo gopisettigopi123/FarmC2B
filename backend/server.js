@@ -23,6 +23,8 @@ const orderRoutes = require('./routes/orderRoutes');
 const messageRoutes = require('./routes/messageRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 const poolRoutes = require('./routes/poolRoutes');
+const requirementRoutes = require('./routes/requirementRoutes');
+const quotationRoutes = require('./routes/quotationRoutes');
 
 // Connect to MongoDB
 connectDB();
@@ -107,6 +109,8 @@ app.use('/api/orders', orderRoutes);
 app.use('/api/messages', messageRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/pools', poolRoutes);
+app.use('/api/requirements', requirementRoutes);
+app.use('/api/quotations', quotationRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

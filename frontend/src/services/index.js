@@ -34,12 +34,27 @@ export const orderService = {
   getFarmerStats: () => api.get('/orders/stats/farmer'),
 };
 
+export const requirementService = {
+  getAll: (params) => api.get('/requirements', { params }),
+  getOne: (id) => api.get(`/requirements/${id}`),
+  create: (data) => api.post('/requirements', data),
+  close: (id) => api.patch(`/requirements/${id}/close`),
+  getQuotations: (id) => api.get(`/requirements/${id}/quotations`),
+};
+
+export const quotationService = {
+  getMine: () => api.get('/quotations/mine'),
+  getOne: (id) => api.get(`/quotations/${id}`),
+  create: (data) => api.post('/quotations', data),
+  respond: (id, data) => api.post(`/quotations/${id}/respond`, data),
+  convert: (id, deliveryAddress) => api.post(`/quotations/${id}/convert`, { deliveryAddress }),
+};
+
 export const messageService = {
   getConversations: () => api.get('/messages/conversations'),
   getConversation: (userId, productId) => api.get(`/messages/${userId}${productId ? '/' + productId : ''}`),
   send: (data) => api.post('/messages', data),
   sendVoice: (formData) => api.post('/messages/voice', formData, { headers: { 'Content-Type': 'multipart/form-data' } }),
-  respondToOffer: (id, data) => api.put(`/messages/${id}/offer`, data),
 };
 
 export const reviewService = {

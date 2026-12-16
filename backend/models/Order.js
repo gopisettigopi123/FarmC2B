@@ -4,7 +4,6 @@ const orderItemSchema = new mongoose.Schema({
   product: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'Product',
-    required: true,
   },
   name: { type: String, required: true },
   image: { type: String },
@@ -21,6 +20,8 @@ const orderSchema = new mongoose.Schema(
       ref: 'User',
       required: true,
     },
+    quotation: { type: mongoose.Schema.Types.ObjectId, ref: 'Quotation' },
+    requirement: { type: mongoose.Schema.Types.ObjectId, ref: 'Requirement' },
     checkoutKey: { type: String, maxlength: 100 },
     farmer: {
       type: mongoose.Schema.Types.ObjectId,
@@ -82,6 +83,10 @@ const orderSchema = new mongoose.Schema(
 orderSchema.index(
   { buyer: 1, farmer: 1, checkoutKey: 1 },
   { unique: true, partialFilterExpression: { checkoutKey: { $type: 'string' } } }
+);
+orderSchema.index(
+  { quotation: 1 },
+  { unique: true, partialFilterExpression: { quotation: { $type: 'objectId' } } }
 );
 
 module.exports = mongoose.model('Order', orderSchema);

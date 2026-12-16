@@ -38,8 +38,15 @@ exports.getConversation = async (req, res, next) => {
 // @access  Private
 exports.sendMessage = async (req, res, next) => {
   try {
-    const { receiverId, content, messageType, offerDetails, productId } = req.body;
+    const { receiverId, content, messageType, productId } = req.body;
     const senderId = req.user._id.toString();
+
+    if (messageType && messageType !== 'text') {
+      return res.status(400).json({ success: false, message: 'Use the quotations API to negotiate prices' });
+    }
+    if (typeof content !== 'string' || !content.trim()) {
+      return res.status(400).json({ success: false, message: 'Message content is required' });
+    }
     
     if (senderId === receiverId) {
       return res.status(400).json({ success: false, message: 'You cannot send a message to yourself.' });
@@ -52,9 +59,8 @@ exports.sendMessage = async (req, res, next) => {
       sender: senderId,
       receiver: receiverId,
       conversationId: convoId,
-      content,
-      messageType: messageType || 'text',
-      offerDetails: messageType === 'offer' || messageType === 'counter_offer' ? offerDetails : undefined,
+      content: content.trim(),
+      messageType: 'text',
       product: productId || undefined,
     });
 
@@ -169,45 +175,8 @@ exports.getConversations = async (req, res, next) => {
 // @route   PUT /api/messages/:id/offer
 // @access  Private
 exports.respondToOffer = async (req, res, next) => {
-  try {
-    const { status, counterPrice } = req.body;
-    const message = await Message.findById(req.params.id);
-
-    if (!message) {
-      return res.status(404).json({ success: false, message: 'Message not found' });
-    }
-    if (message.receiver.toString() !== req.user._id.toString()) {
-      return res.status(403).json({ success: false, message: 'Not authorized' });
-    }
-
-    message.offerDetails.status = status;
-    await message.save();
-
-    // If countered, create a new counter-offer message
-    if (status === 'countered' && counterPrice) {
-      const senderId = req.user._id.toString();
-      const receiverId = message.sender.toString();
-      const pId = message.product ? message.product.toString() : null;
-      
-      const usersStr = [senderId, receiverId].sort().join('_');
-      const convoId = usersStr;
-
-      await Message.create({
-        sender: req.user._id,
-        receiver: message.sender,
-        conversationId: convoId,
-        content: `Counter offer: ₹${counterPrice} per ${message.offerDetails.productName}`,
-        messageType: 'counter_offer',
-        offerDetails: {
-          ...message.offerDetails.toObject(),
-          offerPrice: counterPrice,
-          status: 'pending',
-        },
-      });
-    }
-
-    res.json({ success: true, message });
-  } catch (error) {
-    next(error);
-  }
+  res.status(410).json({
+    success: false,
+    message: 'Legacy message offers are disabled. Use the quotations endpoint for price negotiation.',
+  });
 };

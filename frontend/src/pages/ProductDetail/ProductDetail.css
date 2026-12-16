@@ -195,3 +195,14 @@
 
 .preorder-label { margin-top: 4px; }
 .badge-blue { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+
+.product-offer-form {
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+}
+.product-offer-form h2 { margin: 0; font-size: 1.05rem; }
+.product-offer-form > p { margin: 5px 0 16px; color: var(--text-faint); font-size: 0.84rem; }
+.product-offer-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 520px) {
+  .product-offer-fields { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

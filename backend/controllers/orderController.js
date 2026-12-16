@@ -1,5 +1,6 @@
 const Order = require('../models/Order');
 const Product = require('../models/Product');
+const Requirement = require('../models/Requirement');
 const mongoose = require('mongoose');
 
 // @desc    Place new order
@@ -293,12 +294,31 @@ exports.updateOrderStatus = async (req, res, next) => {
 
     if (status === 'Rejected' || status === 'Cancelled') {
       for (const item of order.items) {
+        if (!item.product) continue;
         const result = await Product.updateOne(
           { _id: item.product },
           { $inc: { quantity: item.quantity, soldCount: -item.quantity } }
         );
         if (result.matchedCount !== 1) {
           throw new Error(`Product ${item.product} was not found while restoring inventory`);
+        }
+      }
+
+      if (order.requirement) {
+        const quantity = order.items.reduce((sum, item) => sum + item.quantity, 0);
+        const requirement = await Requirement.findByIdAndUpdate(
+          order.requirement,
+          { $inc: { fulfilledQuantity: -quantity } },
+          { new: true }
+        );
+        if (!requirement) {
+          throw new Error(`Requirement ${order.requirement} was not found while restoring its quantity`);
+        }
+        if (requirement.status === 'fulfilled' && requirement.fulfilledQuantity < requirement.quantity) {
+          await Requirement.updateOne(
+            { _id: requirement._id, status: 'fulfilled', fulfilledQuantity: requirement.fulfilledQuantity },
+            { $set: { status: 'open' } }
+          );
         }
       }
     }

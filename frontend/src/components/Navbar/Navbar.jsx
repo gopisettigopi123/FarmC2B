@@ -6,7 +6,7 @@ import { useTheme } from '../../context/ThemeContext';
 import {
   FiShoppingCart, FiMenu, FiX, FiUser, FiLogOut,
   FiPackage, FiMessageSquare, FiHome, FiSearch,
-  FiBarChart2, FiChevronDown, FiSun, FiMoon, FiUsers
+  FiBarChart2, FiChevronDown, FiSun, FiMoon, FiUsers, FiClipboard
 } from 'react-icons/fi';
 import './Navbar.css';
 
@@ -54,6 +54,9 @@ const Navbar = () => {
           </Link>
           <Link to="/pools" className={`nav-link ${isActive('/pools') ? 'active' : ''}`}>
             <FiUsers size={15} /> Bulk Pools
+          </Link>
+          <Link to="/requirements" className={`nav-link ${isActive('/requirements') ? 'active' : ''}`}>
+            <FiClipboard size={15} /> Buyer Requests
           </Link>
           {isAuthenticated && (
             <Link to="/messages" className={`nav-link ${isActive('/messages') ? 'active' : ''}`}>
@@ -165,6 +168,7 @@ const Navbar = () => {
           <Link to="/" className="mobile-link">Home</Link>
           <Link to="/products" className="mobile-link">Marketplace</Link>
           <Link to="/pools" className="mobile-link">Bulk Pools</Link>
+          <Link to="/requirements" className="mobile-link">Buyer Requests</Link>
           {isAuthenticated && (
             <>
               <Link to="/messages" className="mobile-link">Messages</Link>

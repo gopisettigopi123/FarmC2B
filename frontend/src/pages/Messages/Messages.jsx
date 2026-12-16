@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
-import { messageService, authService } from '../../services';
+import { messageService, authService, quotationService } from '../../services';
 import { useAuth } from '../../context/AuthContext';
 import useApi from '../../hooks/useApi';
 import { io } from 'socket.io-client';
@@ -18,6 +18,7 @@ const Messages = () => {
   const navigate = useNavigate();
 
   const [conversations, setConversations] = useState([]);
+  const [myQuotations, setMyQuotations] = useState([]);
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
   const [activeChat, setActiveChat] = useState(chatUserId ? { userId: chatUserId, productId: queryProductId || null } : null);
@@ -108,6 +109,14 @@ const Messages = () => {
   useEffect(() => {
     fetchConvos().then(data => data && setConversations(data.conversations)).catch(() => {});
   }, [fetchConvos]);
+
+  useEffect(() => {
+    let active = true;
+    quotationService.getMine()
+      .then((response) => { if (active) setMyQuotations(response.data.quotations); })
+      .catch(() => toast.error('Could not load your offers'));
+    return () => { active = false; };
+  }, []);
 
   // Fetch messages safely
   const fetchingMessagesFor = useRef(null);
@@ -276,6 +285,20 @@ const Messages = () => {
                 );
               })}
             </div>
+          )}
+
+          {myQuotations.length > 0 && (
+            <section className="conversation-offers">
+              <h3>Your offers</h3>
+              {myQuotations.slice(0, 5).map((quotation) => (
+                <Link to={`/negotiations/${quotation._id}`} className="conversation-offer-card" key={quotation._id}>
+                  <span>{quotation.requirement?.cropName || quotation.product?.name || 'Crop offer'}</span>
+                  <small>
+                    ₹{quotation.currentPrice.toLocaleString('en-IN')} · {quotation.status}
+                  </small>
+                </Link>
+              ))}
+            </section>
           )}
         </div>
 

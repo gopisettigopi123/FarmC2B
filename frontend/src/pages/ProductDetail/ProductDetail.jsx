@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
-import { productService, messageService, authService, reviewService } from '../../services';
+import { productService, messageService, authService, reviewService, quotationService } from '../../services';
 import StarRating from '../../components/StarRating/StarRating';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
@@ -20,12 +20,21 @@ const ProductDetail = () => {
   const [qty, setQty] = useState(1);
   const [activeImg, setActiveImg] = useState(0);
   const [contactLoading, setContactLoading] = useState(false);
+  const [offerOpen, setOfferOpen] = useState(false);
+  const [offerPrice, setOfferPrice] = useState('');
+  const [offerQuantity, setOfferQuantity] = useState(1);
+  const [offerLoading, setOfferLoading] = useState(false);
   const [reviews, setReviews] = useState([]);
   const [reviewsLoading, setReviewsLoading] = useState(false);
 
   useEffect(() => {
     productService.getOne(id)
-      .then((res) => setProduct(res.data.product))
+      .then((res) => {
+        const currentProduct = res.data.product;
+        setProduct(currentProduct);
+        setOfferPrice(String(currentProduct.price));
+        setOfferQuantity(currentProduct.minimumOrderQuantity || 1);
+      })
       .catch(() => toast.error('Product not found'))
       .finally(() => setLoading(false));
 
@@ -65,12 +74,28 @@ const ProductDetail = () => {
     try {
       await authService.saveSeller(product.farmer._id);
       toast.success('Seller saved to your contacts!');
-    } catch (err) {
+    } catch {
       toast.error('Could not save seller');
     }
   };
 
-  const stars = Array.from({ length: 5 }, (_, i) => i + 1);
+  const handleMakeOffer = async (event) => {
+    event.preventDefault();
+    if (user?.role !== 'buyer') return;
+    setOfferLoading(true);
+    try {
+      const response = await quotationService.create({
+        productId: product._id,
+        price: Number(offerPrice),
+        quantity: Number(offerQuantity),
+      });
+      navigate(`/negotiations/${response.data.quotation._id}`);
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not send your offer');
+    } finally {
+      setOfferLoading(false);
+    }
+  };
 
   if (loading) return (
     <div className="page-wrapper loading-page">
@@ -158,11 +183,7 @@ const ProductDetail = () => {
                   <span>Expected Harvest:</span>
                   <strong>{new Date(product.expectedHarvestDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</strong>
                 </div>
-                <div className="p-info-row">
-                  <span>Booking Deposit:</span>
-                  <strong>{product.depositPercentage}% (₹{((product.price * qty) * (product.depositPercentage / 100)).toLocaleString()})</strong>
-                </div>
-                <p className="p-info-note">Pay the booking deposit now to lock this price. Remaining balance is due after harvest.</p>
+                <p className="p-info-note">No advance payment is collected. Any confirmed order currently uses cash on delivery.</p>
               </div>
             )}
 
@@ -222,9 +243,35 @@ const ProductDetail = () => {
                   <button className="btn btn-secondary btn-lg" onClick={handleSaveSeller}>
                     <FiUserPlus /> Save Seller
                   </button>
+                  <button className="btn btn-outline btn-lg" onClick={() => setOfferOpen((open) => !open)}>
+                    Make a price offer
+                  </button>
                 </>
               )}
             </div>
+
+            {offerOpen && user?.role === 'buyer' && (
+              <form className="product-offer-form card" onSubmit={handleMakeOffer}>
+                <h2>Offer a price to the farmer</h2>
+                <p>Offers are not payments. The farmer can accept, reject or counter your offer.</p>
+                <div className="product-offer-fields">
+                  <label className="form-group">
+                    <span className="form-label">Price per {product.priceUnit} (₹)</span>
+                    <input className="form-control" type="number" min="0.01" step="0.01" required
+                      value={offerPrice} onChange={(event) => setOfferPrice(event.target.value)} />
+                  </label>
+                  <label className="form-group">
+                    <span className="form-label">Quantity ({product.priceUnit})</span>
+                    <input className="form-control" type="number" min={product.minimumOrderQuantity || 1}
+                      max={product.quantity} step="any" required value={offerQuantity}
+                      onChange={(event) => setOfferQuantity(Number(event.target.value))} />
+                  </label>
+                </div>
+                <button className="btn btn-primary" type="submit" disabled={offerLoading || !product.isAvailable}>
+                  {offerLoading ? 'Sending offer…' : 'Send offer'}
+                </button>
+              </form>
+            )}
 
             {/* Farmer card */}
             {product.farmer && (
