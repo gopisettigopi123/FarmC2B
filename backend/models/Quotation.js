@@ -17,6 +17,15 @@ const historySchema = new mongoose.Schema(
   { _id: false }
 );
 
+const confirmationSchema = new mongoose.Schema(
+  {
+    actor: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+    version: { type: Number, required: true, min: 1 },
+    confirmedAt: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
+
 const quotationSchema = new mongoose.Schema(
   {
     requirement: { type: mongoose.Schema.Types.ObjectId, ref: 'Requirement' },
@@ -37,6 +46,8 @@ const quotationSchema = new mongoose.Schema(
     acceptedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
     confirmedPrice: { type: Number, min: 0.01 },
     confirmedQuantity: { type: Number, min: 1 },
+    agreementVersion: { type: Number, default: 1, min: 1 },
+    confirmations: { type: [confirmationSchema], default: [] },
     order: { type: mongoose.Schema.Types.ObjectId, ref: 'Order' },
     history: { type: [historySchema], default: [] },
   },

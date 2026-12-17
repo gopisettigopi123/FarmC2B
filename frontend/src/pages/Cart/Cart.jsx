@@ -4,10 +4,9 @@ import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { purchaseRequestService } from '../../services';
 import toast from 'react-hot-toast';
+import { getAssetUrl } from '../../utils/assetUrl';
 import { FiTrash2, FiMinus, FiPlus, FiShoppingCart } from 'react-icons/fi';
 import './Cart.css';
-
-const API_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
 
 const Cart = () => {
   const { cartItems, removeFromCart, updateQuantity, clearCart, cartTotal } = useCart();
@@ -27,7 +26,7 @@ const Cart = () => {
   });
   const [requestDetails, setRequestDetails] = useState({ preferredDeliveryDate: '', qualityRequirements: '', additionalRequirements: '' });
 
-  const getImageUrl = (img) => img && (img.startsWith('http') ? img : `${API_URL}${img}`);
+  const getImageUrl = getAssetUrl;
   const useCurrentLocation = () => {
     if (!navigator.geolocation) return toast.error('Location is not available on this device');
     navigator.geolocation.getCurrentPosition(({ coords }) => { setAddress((current) => ({ ...current, lat: coords.latitude, lng: coords.longitude })); toast.success('Delivery coordinates saved'); }, () => toast.error('Location permission is required'));

@@ -154,6 +154,19 @@
   color: var(--text-faint);
 }
 
+.product-card-meta {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.68rem;
+  color: var(--text-faint);
+}
+.product-card-meta span {
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: var(--bg-elevated);
+}
+
 /* Farmer info */
 .product-farmer {
   display: flex;

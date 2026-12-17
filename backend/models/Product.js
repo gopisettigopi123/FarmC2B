@@ -18,6 +18,8 @@ const productSchema = new mongoose.Schema(
       required: [true, 'Category is required'],
       enum: ['Vegetables', 'Fruits', 'Grains', 'Spices', 'Dairy', 'Pulses', 'Others'],
     },
+    cropVariety: { type: String, trim: true, maxlength: 120 },
+    qualityGrade: { type: String, trim: true, maxlength: 80 },
     price: {
       type: Number,
       required: [true, 'Price is required'],
@@ -51,6 +53,8 @@ const productSchema = new mongoose.Schema(
       type: Boolean,
       default: true,
     },
+    status: { type: String, enum: ['draft', 'active', 'paused', 'upcoming_harvest', 'sold_out', 'archived'], default: 'active', index: true },
+    negotiable: { type: Boolean, default: true },
     isOrganic: {
       type: Boolean,
       default: false,

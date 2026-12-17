@@ -145,6 +145,8 @@ const Navbar = () => {
                     <Link to="/dashboard" className="dropdown-item"><FiBarChart2 size={15} /> Dashboard</Link>
                     {user?.role === 'admin' && <Link to="/admin" className="dropdown-item"><FiShield size={15} /> Admin workspace</Link>}
                     <Link to="/orders" className="dropdown-item"><FiPackage size={15} /> My Orders</Link>
+                    <Link to="/purchase-requests" className="dropdown-item"><FiClipboard size={15} /> {user?.role === 'farmer' ? 'Incoming Requests' : 'My Purchase Requests'}</Link>
+                    <Link to="/negotiations" className="dropdown-item"><FiMessageSquare size={15} /> Active Negotiations</Link>
                     {user?.role === 'buyer' && (
                       <Link to="/my-sellers" className="dropdown-item"><FiUsers size={15} /> My Sellers</Link>
                     )}
@@ -193,6 +195,8 @@ const Navbar = () => {
               <Link to="/messages" className="mobile-link">{t('messages')}</Link>
               <Link to="/dashboard" className="mobile-link">{t('dashboard')}</Link>
               <Link to="/orders" className="mobile-link">{t('orders')}</Link>
+              <Link to="/purchase-requests" className="mobile-link">{user?.role === 'farmer' ? 'Incoming Requests' : 'My Purchase Requests'}</Link>
+              <Link to="/negotiations" className="mobile-link">Active Negotiations</Link>
               {user?.role === 'buyer' && (
                 <Link to="/my-sellers" className="mobile-link">My Sellers</Link>
               )}

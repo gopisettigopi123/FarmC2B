@@ -3,9 +3,8 @@ import { useState } from 'react';
 import { FiMapPin, FiPackage, FiShoppingCart, FiHeart, FiMessageCircle } from 'react-icons/fi';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
+import { getAssetUrl } from '../../utils/assetUrl';
 import './ProductCard.css';
-
-const API_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
 
 const ProductCard = ({ product }) => {
   const { addToCart } = useCart();
@@ -14,9 +13,7 @@ const ProductCard = ({ product }) => {
   const [favorite, setFavorite] = useState(false);
   const stars = Array.from({ length: 5 }, (_, i) => i + 1);
 
-  const imageUrl = product.images?.[0]
-    ? product.images[0].startsWith('http') ? product.images[0] : `${API_URL}${product.images[0]}`
-    : null;
+  const imageUrl = getAssetUrl(product.images?.[0]);
 
   const handleAddToCart = (e) => {
     e.preventDefault();
@@ -85,6 +82,11 @@ const ProductCard = ({ product }) => {
             <FiPackage size={13} />
             <span>{product.quantity} {product.priceUnit} left</span>
           </div>
+        </div>
+
+        <div className="product-card-meta">
+          <span>Min {product.minimumOrderQuantity || 1} {product.priceUnit}</span>
+          {product.negotiable !== false && <span>Negotiable</span>}
         </div>
 
         {product.farmer && (

@@ -12,6 +12,7 @@ const populateQuotation = (query) => query
   .populate('farmer', 'name farmName')
   .populate('currentOfferBy', 'name role')
   .populate('acceptedBy', 'name role')
+  .populate('confirmations.actor', 'name role')
   .populate('history.actor', 'name role')
   .populate('requirement', 'cropName variety quantity unit expectedPrice location deliveryDate status')
   .populate('purchaseRequest', 'status deliveryAddress preferredDeliveryDate qualityRequirements additionalRequirements')
@@ -307,6 +308,8 @@ exports.respondToQuotation = async (req, res, next) => {
         currentQuantity: quantity,
         currentOfferBy: req.user._id,
         expiresAt: nextExpiry,
+        agreementVersion: (quotation.agreementVersion || 1) + 1,
+        confirmations: [],
       };
       update.$push.history.expiresAt = nextExpiry;
     } else if (action === 'accept') {
@@ -315,6 +318,7 @@ exports.respondToQuotation = async (req, res, next) => {
         acceptedBy: req.user._id,
         confirmedPrice: quotation.currentPrice,
         confirmedQuantity: quotation.currentQuantity,
+        confirmations: [],
       };
     } else {
       update.$set = { status: 'rejected' };
@@ -335,6 +339,29 @@ exports.respondToQuotation = async (req, res, next) => {
   } catch (error) {
     next(error);
   }
+};
+
+exports.confirmQuotationAgreement = async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) return res.status(404).json({ success: false, message: 'Quotation not found' });
+    const quotation = await Quotation.findById(req.params.id);
+    if (!quotation) return res.status(404).json({ success: false, message: 'Quotation not found' });
+    const actorId = req.user._id.toString();
+    if (![quotation.buyer.toString(), quotation.farmer.toString()].includes(actorId)) return res.status(403).json({ success: false, message: 'Not authorized' });
+    if (quotation.status !== 'accepted') return res.status(409).json({ success: false, message: 'Only an accepted offer can be confirmed' });
+    const version = quotation.agreementVersion || 1;
+    const alreadyConfirmed = quotation.confirmations.some((entry) => entry.actor.toString() === actorId && entry.version === version);
+    if (alreadyConfirmed) return res.status(409).json({ success: false, message: 'You already confirmed this agreement version' });
+    const updated = await Quotation.findOneAndUpdate(
+      { _id: quotation._id, status: 'accepted', agreementVersion: version, confirmations: { $not: { $elemMatch: { actor: req.user._id, version } } } },
+      { $push: { confirmations: { actor: req.user._id, version } } },
+      { new: true, runValidators: true }
+    );
+    if (!updated) return res.status(409).json({ success: false, message: 'Agreement changed; refresh and try again' });
+    const confirmedActors = new Set(updated.confirmations.filter((entry) => entry.version === version).map((entry) => entry.actor.toString()));
+    await createNotification({ recipient: actorId === updated.buyer.toString() ? updated.farmer : updated.buyer, actor: req.user._id, type: 'offer', title: 'Agreement confirmation received', body: `One party confirmed agreement version ${version}.`, link: `/negotiations/${updated._id}` });
+    res.json({ success: true, readyToConvert: confirmedActors.has(updated.buyer.toString()) && confirmedActors.has(updated.farmer.toString()), quotation: await populateQuotation(Quotation.findById(updated._id)) });
+  } catch (error) { next(error); }
 };
 
 exports.convertQuotationToOrder = async (req, res, next) => {
@@ -377,7 +404,17 @@ exports.convertQuotationToOrder = async (req, res, next) => {
       return res.status(409).json({ success: false, message: 'Only accepted quotations can be converted' });
     }
 
-    const { deliveryAddress } = req.body;
+    const confirmations = quotation.confirmations || [];
+    const confirmedActors = new Set(confirmations.filter((entry) => entry.version === (quotation.agreementVersion || 1)).map((entry) => entry.actor.toString()));
+    if (!confirmedActors.has(quotation.buyer.toString()) || !confirmedActors.has(quotation.farmer.toString())) {
+      return res.status(409).json({ success: false, message: 'Both buyer and farmer must confirm the agreement before order creation' });
+    }
+
+    let { deliveryAddress } = req.body;
+    if (!deliveryAddress && quotation.purchaseRequest) {
+      const sourceRequest = await PurchaseRequest.findById(quotation.purchaseRequest).select('deliveryAddress');
+      deliveryAddress = sourceRequest?.deliveryAddress;
+    }
     const addressFields = ['name', 'phone', 'street', 'city', 'state', 'pincode'];
     if (!deliveryAddress || addressFields.some((field) => typeof deliveryAddress[field] !== 'string' || !deliveryAddress[field].trim())) {
       return res.status(400).json({ success: false, message: 'A complete delivery address is required to create the order' });
@@ -461,10 +498,15 @@ exports.convertQuotationToOrder = async (req, res, next) => {
       farmer: quotation.farmer,
       quotation: quotation._id,
       ...(sourceRequirement ? { requirement: sourceRequirement._id } : {}),
+      ...(quotation.purchaseRequest ? { purchaseRequest: quotation.purchaseRequest } : {}),
       items: [item],
       totalAmount,
+      finalAmount: totalAmount,
       deliveryAddress,
       paymentMethod: 'COD',
+      inventoryStatus: 'Reserved',
+      inventoryReservedAt: new Date(),
+      transportationStatus: 'Pending',
       notes: sourceRequirement ? `Buyer requirement: ${sourceRequirement.cropName}` : 'Product price negotiated directly',
     });
     createdOrder = order;
@@ -484,6 +526,12 @@ exports.convertQuotationToOrder = async (req, res, next) => {
         },
       }
     );
+    if (quotation.purchaseRequest) {
+      await PurchaseRequest.updateOne(
+        { _id: quotation.purchaseRequest, status: { $nin: ['Rejected', 'Withdrawn', 'Expired'] } },
+        { $set: { status: 'Converted to Order' }, $push: { history: { status: 'Converted to Order', actor: req.user._id, note: 'Mutually confirmed agreement converted to order' } } }
+      );
+    }
     res.status(201).json({ success: true, order });
   } catch (error) {
     const cleanupErrors = [];

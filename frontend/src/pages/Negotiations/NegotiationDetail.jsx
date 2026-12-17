@@ -62,6 +62,19 @@ const NegotiationDetail = () => {
     }
   };
 
+  const confirmAgreement = async () => {
+    setBusy(true);
+    try {
+      await quotationService.confirm(id);
+      await loadQuotation();
+      toast.success('Agreement confirmation recorded');
+    } catch (error) {
+      toast.error(error.response?.data?.message || 'Could not confirm agreement');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const convertToOrder = async (event) => {
     event.preventDefault();
     setBusy(true);
@@ -93,6 +106,10 @@ const NegotiationDetail = () => {
   const listingName = quotation.purchaseRequest?.items?.[0]?.name || quotation.requirement?.cropName || quotation.product?.name || 'Crop offer';
   const listingUnit = quotation.purchaseRequest?.items?.[0]?.unit || quotation.requirement?.unit || quotation.product?.priceUnit || 'unit';
   const counterpartId = isBuyer ? quotation.farmer?._id : quotation.buyer?._id;
+  const agreementVersion = quotation.agreementVersion || 1;
+  const confirmations = quotation.confirmations || [];
+  const confirmedByMe = confirmations.some((entry) => entry.actor?._id === user?._id && entry.version === agreementVersion);
+  const bothConfirmed = [quotation.buyer?._id, quotation.farmer?._id].every((partyId) => confirmations.some((entry) => entry.actor?._id === partyId && entry.version === agreementVersion));
 
   return (
     <main className="page-wrapper negotiation-page">
@@ -145,8 +162,8 @@ const NegotiationDetail = () => {
             {quotation.status === 'accepted' && (
               <div className="negotiation-confirmed">
                 <FiCheck />
-                Agreed: ₹{quotation.confirmedPrice.toLocaleString('en-IN')} per {listingUnit}, {quotation.confirmedQuantity} {listingUnit}.
-                {isBuyer ? ' Add a delivery address to place the COD order.' : ' The buyer can now place the order.'}
+                <span>Agreed version {agreementVersion}: ₹{quotation.confirmedPrice.toLocaleString('en-IN')} per {listingUnit}, {quotation.confirmedQuantity} {listingUnit}. {confirmations.length}/2 parties confirmed.</span>
+                {!confirmedByMe && <button className="btn btn-primary btn-sm" onClick={confirmAgreement} disabled={busy}>Confirm this agreement</button>}
               </div>
             )}
             {quotation.status === 'converted' && quotation.order && (
@@ -190,9 +207,9 @@ const NegotiationDetail = () => {
               </div>
             )}
 
-            {quotation.status === 'accepted' && isBuyer && (
+            {quotation.status === 'accepted' && isBuyer && bothConfirmed && (
               <form className="negotiation-address-form" onSubmit={convertToOrder}>
-                <h2>Delivery details</h2>
+                <h2>Final agreement and delivery details</h2>
                 <div className="negotiation-address-grid">
                   {[
                     ['name', 'Recipient name'],

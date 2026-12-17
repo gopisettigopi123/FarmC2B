@@ -5,21 +5,16 @@ import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { authService } from '../../services';
 import toast from 'react-hot-toast';
+import { getAssetUrl } from '../../utils/assetUrl';
 import MessageModal from '../MessageModal/MessageModal';
 import './CompactProductCard.css';
-
-const API_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
 
 const CompactProductCard = ({ product }) => {
   const { addToCart } = useCart();
   const { user } = useAuth();
   const [modalOpen, setModalOpen] = React.useState(false);
 
-  const imageUrl = product.images?.[0]
-    ? product.images[0].startsWith('http')
-      ? product.images[0]
-      : `${API_URL}${product.images[0]}`
-    : null;
+  const imageUrl = getAssetUrl(product.images?.[0]);
 
   const handleAddToCart = (e) => {
     e.preventDefault();

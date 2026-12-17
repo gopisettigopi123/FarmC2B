@@ -9,6 +9,8 @@ const { notifyAdminsOfAcceptedOrder } = require('./transportController');
 // @route   POST /api/orders
 // @access  Private (Buyer)
 exports.placeOrder = async (req, res, next) => {
+  return res.status(410).json({ success: false, message: 'Instant checkout is disabled. Submit a purchase request instead.' });
+  /*
   const adjustedInventory = [];
   const createdOrders = [];
 
@@ -191,6 +193,7 @@ exports.placeOrder = async (req, res, next) => {
     }
     next(error);
   }
+  */
 };
 
 // @desc    Get my orders (buyer or farmer)
@@ -304,15 +307,22 @@ exports.updateOrderStatus = async (req, res, next) => {
     }
 
     if (status === 'Rejected' || status === 'Cancelled') {
-      for (const item of order.items) {
-        if (!item.product) continue;
-        const result = await Product.updateOne(
-          { _id: item.product },
-          { $inc: { quantity: item.quantity, soldCount: -item.quantity } }
-        );
-        if (result.matchedCount !== 1) {
-          throw new Error(`Product ${item.product} was not found while restoring inventory`);
+      if (order.inventoryStatus !== 'Released') {
+        for (const item of order.items) {
+          if (!item.product) continue;
+          const result = await Product.updateOne(
+            { _id: item.product },
+            { $inc: { quantity: item.quantity, soldCount: -item.quantity } }
+          );
+          if (result.matchedCount !== 1) {
+            throw new Error(`Product ${item.product} was not found while restoring inventory`);
+          }
         }
+        const released = await Order.updateOne(
+          { _id: order._id, inventoryStatus: { $ne: 'Released' } },
+          { $set: { inventoryStatus: 'Released', inventoryReleasedAt: new Date() } }
+        );
+        if (released.matchedCount !== 1) throw new Error(`Order ${order._id} inventory was already released`);
       }
 
       if (order.requirement) {

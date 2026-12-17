@@ -3,13 +3,13 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { productService } from '../../services';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
+import { getAssetUrl } from '../../utils/assetUrl';
 import { FiUpload, FiX } from 'react-icons/fi';
 import './AddProduct.css';
 
 const CATEGORIES = ['Vegetables', 'Fruits', 'Grains', 'Spices', 'Dairy', 'Pulses', 'Others'];
 const PRICE_UNITS = ['kg', 'quintal', 'ton', 'piece', 'dozen', 'box', 'liter'];
-const API_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
-
+const PRODUCT_STATUSES = ['draft', 'active', 'paused', 'upcoming_harvest', 'sold_out', 'archived'];
 const AddProduct = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -17,9 +17,9 @@ const AddProduct = () => {
   const isEdit = !!id;
 
   const [form, setForm] = useState({
-    name: '', description: '', category: 'Vegetables', price: '',
+    name: '', description: '', category: 'Vegetables', cropVariety: '', qualityGrade: '', price: '',
     priceUnit: 'kg', quantity: '', location: '', isOrganic: false,
-    minimumOrderQuantity: 1, isPreOrder: false, expectedHarvestDate: '',
+    minimumOrderQuantity: 1, isPreOrder: false, expectedHarvestDate: '', status: 'active', negotiable: true,
     depositPercentage: 20
   });
   const [images, setImages] = useState([]);
@@ -35,15 +35,17 @@ const AddProduct = () => {
           const p = res.data.product;
           setForm({
             name: p.name, description: p.description, category: p.category,
+            cropVariety: p.cropVariety || '', qualityGrade: p.qualityGrade || '',
             price: p.price, priceUnit: p.priceUnit, quantity: p.quantity,
             location: p.location || '', isOrganic: p.isOrganic,
             minimumOrderQuantity: p.minimumOrderQuantity,
+            status: p.status || 'active', negotiable: p.negotiable !== false,
             isPreOrder: p.isPreOrder || false,
             expectedHarvestDate: p.expectedHarvestDate ? new Date(p.expectedHarvestDate).toISOString().split('T')[0] : '',
             depositPercentage: p.depositPercentage || 20 
           });
           setRetainedImages(p.images || []);
-          setPreviews((p.images || []).map(img => img.startsWith('http') ? img : `${API_URL}${img}`));
+          setPreviews((p.images || []).map(getAssetUrl));
         })
         .catch(() => toast.error('Failed to load product'))
         .finally(() => setFetching(false));
@@ -153,6 +155,20 @@ const AddProduct = () => {
                 <textarea name="description" className="form-control" value={form.description}
                   onChange={handleChange} placeholder="Describe your product — quality, origin, variety..." />
               </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label className="form-label">Crop variety</label>
+                  <input name="cropVariety" className="form-control" value={form.cropVariety} onChange={handleChange} placeholder="e.g. Hybrid tomato" />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Quality grade</label>
+                  <input name="qualityGrade" className="form-control" value={form.qualityGrade} onChange={handleChange} placeholder="e.g. Grade A" />
+                </div>
+              </div>
+              <div className="form-group">
+                <label className="form-label">Farm pickup location</label>
+                <input name="location" className="form-control" value={form.location} onChange={handleChange} placeholder="Village, district, state" />
+              </div>
             </div>
 
             <div className="form-section">
@@ -169,6 +185,15 @@ const AddProduct = () => {
                   <select name="priceUnit" className="form-control" value={form.priceUnit} onChange={handleChange}>
                     {PRICE_UNITS.map((u) => <option key={u}>{u}</option>)}
                   </select>
+                </div>
+              </div>
+              <div className="form-row">
+                <div className="form-group">
+                  <label className="form-label">Listing status</label>
+                  <select name="status" className="form-control" value={form.status} onChange={handleChange}>{PRODUCT_STATUSES.map((status) => <option key={status} value={status}>{status.replace('_', ' ')}</option>)}</select>
+                </div>
+                <div className="form-group">
+                  <label className="filter-checkbox" style={{ marginTop: 28 }}><input type="checkbox" name="negotiable" checked={form.negotiable} onChange={handleChange} /><span>Price is negotiable</span></label>
                 </div>
               </div>
 

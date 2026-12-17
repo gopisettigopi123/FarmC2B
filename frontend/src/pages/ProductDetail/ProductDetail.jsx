@@ -4,11 +4,10 @@ import { productService, messageService, authService, reviewService, quotationSe
 import StarRating from '../../components/StarRating/StarRating';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
+import { getAssetUrl } from '../../utils/assetUrl';
 import toast from 'react-hot-toast';
 import { FiShoppingCart, FiMessageSquare, FiStar, FiMapPin, FiPackage, FiCheckCircle, FiMinus, FiPlus, FiUserPlus } from 'react-icons/fi';
 import './ProductDetail.css';
-
-const API_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://localhost:5000';
 
 const ProductDetail = () => {
   const { id } = useParams();
@@ -112,7 +111,7 @@ const ProductDetail = () => {
     </div>
   );
 
-  const getImageUrl = (img) => img.startsWith('http') ? img : `${API_URL}${img}`;
+  const getImageUrl = getAssetUrl;
 
   return (
     <div className="page-wrapper">

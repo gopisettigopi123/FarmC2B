@@ -19,7 +19,7 @@ exports.getProducts = async (req, res, next) => {
       limit = 12,
     } = req.query;
 
-    const query = { isAvailable: true, quantity: { $gt: 0 } };
+    const query = { isAvailable: true, $or: [{ status: { $in: ['active', 'upcoming_harvest'] } }, { status: { $exists: false } }], quantity: { $gt: 0 } };
 
     if (keyword) {
       query.$text = { $search: keyword };
@@ -89,18 +89,19 @@ exports.getProduct = async (req, res, next) => {
 exports.createProduct = async (req, res, next) => {
   try {
     const {
-      name, description, category, price, priceUnit,
+      name, description, category, cropVariety, qualityGrade, price, priceUnit,
       quantity, location, isOrganic, harvestDate, expiryDate,
-      minimumOrderQuantity, tags, 
+      minimumOrderQuantity, tags, status, negotiable,
       isPreOrder, expectedHarvestDate, depositPercentage
     } = req.body;
 
     const images = req.files ? req.files.map((f) => `/uploads/${f.filename}`) : [];
 
     const product = await Product.create({
-      name, description, category, price, priceUnit,
+      name, description, category, cropVariety, qualityGrade, price, priceUnit,
       quantity, location, isOrganic, harvestDate, expiryDate,
-      minimumOrderQuantity, tags: tags ? JSON.parse(tags) : [],
+      minimumOrderQuantity, tags: tags ? JSON.parse(tags) : [], status: status || 'active',
+      negotiable: negotiable !== 'false' && negotiable !== false,
       isPreOrder: isPreOrder === 'true' || isPreOrder === true,
       expectedHarvestDate: expectedHarvestDate || null,
       depositPercentage: Number(depositPercentage) || 20,
@@ -208,7 +209,7 @@ exports.getMyProducts = async (req, res, next) => {
 // @access  Public
 exports.getFeaturedProducts = async (req, res, next) => {
   try {
-    const products = await Product.find({ isAvailable: true, quantity: { $gt: 0 } })
+    const products = await Product.find({ isAvailable: true, $or: [{ status: { $in: ['active', 'upcoming_harvest'] } }, { status: { $exists: false } }], quantity: { $gt: 0 } })
       .populate('farmer', 'name farmName avatar averageRating isVerified')
       .sort({ averageRating: -1, soldCount: -1, createdAt: -1 })
       .limit(8);

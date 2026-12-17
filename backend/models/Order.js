@@ -22,6 +22,7 @@ const orderSchema = new mongoose.Schema(
     },
     quotation: { type: mongoose.Schema.Types.ObjectId, ref: 'Quotation' },
     requirement: { type: mongoose.Schema.Types.ObjectId, ref: 'Requirement' },
+    purchaseRequest: { type: mongoose.Schema.Types.ObjectId, ref: 'PurchaseRequest' },
     checkoutKey: { type: String, maxlength: 100 },
     farmer: {
       type: mongoose.Schema.Types.ObjectId,
@@ -34,7 +35,11 @@ const orderSchema = new mongoose.Schema(
       required: true,
       min: 0,
     },
+    inventoryStatus: { type: String, enum: ['Reserved', 'Released'], default: 'Reserved' },
+    inventoryReservedAt: { type: Date, default: Date.now },
+    inventoryReleasedAt: Date,
     transportationCharge: { type: Number, min: 0, default: 0 },
+    transportationStatus: { type: String, enum: ['Pending', 'Confirmed'], default: 'Pending' },
     finalAmount: { type: Number, min: 0 },
     status: {
       type: String,

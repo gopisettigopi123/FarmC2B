@@ -31,6 +31,7 @@ const CreatePool = lazy(() => import('./pages/Pools/CreatePool'));
 const Requirements = lazy(() => import('./pages/Requirements/Requirements'));
 const RequirementDetail = lazy(() => import('./pages/Requirements/RequirementDetail'));
 const NegotiationDetail = lazy(() => import('./pages/Negotiations/NegotiationDetail'));
+const Negotiations = lazy(() => import('./pages/Negotiations/Negotiations'));
 const Admin = lazy(() => import('./pages/Admin/Admin'));
 const DriverShipments = lazy(() => import('./pages/Driver/DriverShipments'));
 const Notifications = lazy(() => import('./pages/Notifications/Notifications'));
@@ -103,6 +104,7 @@ function App() {
             <Route path="/negotiations/:id" element={
               <ProtectedRoute><NegotiationDetail /></ProtectedRoute>
             } />
+            <Route path="/negotiations" element={<ProtectedRoute><Negotiations /></ProtectedRoute>} />
 
             {/* Buyer only */}
             <Route path="/cart" element={
