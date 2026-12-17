@@ -81,6 +81,14 @@
   --shadow-green: 0 4px 20px rgba(34,197,94,0.16);
 }
 
+/* User-controlled accessibility preferences */
+html[data-largeText] { font-size: 112.5%; }
+html[data-highContrast] { --text-primary: #07110a; --text-secondary: #102d18; --text-faint: #294b31; --border: #55705b; }
+html[data-highContrast][data-theme="dark"] { --text-primary: #ffffff; --text-secondary: #e7f7e9; --text-faint: #c1dec5; --border: #7da187; }
+html[data-reducedMotion] *, html[data-reducedMotion] *::before, html[data-reducedMotion] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
+html[data-lowBandwidth] img { visibility: hidden; background: var(--bg-elevated); }
+html[data-lowBandwidth] .hero-bg-gradient { display: none; }
+
 /* ===== Smooth theme transitions ===== */
 body, .navbar, .card, .btn, .form-control, .dropdown-menu, .mobile-menu {
   transition: background-color 0.25s ease, border-color 0.25s ease, color 0.15s ease, box-shadow 0.25s ease;

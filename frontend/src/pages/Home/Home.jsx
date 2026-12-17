@@ -4,6 +4,7 @@ import { productService } from '../../services';
 import CompactProductCard from '../../components/CompactProductCard/CompactProductCard';
 import { FiArrowRight, FiSearch } from 'react-icons/fi';
 import HomeTopMenu from '../../components/HomeTopMenu/HomeTopMenu';
+import { useLanguage } from '../../context/LanguageContext';
 import './Home.css';
 
 const CATEGORIES = [
@@ -22,6 +23,7 @@ const Home = () => {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const navigate = useNavigate();
+  const { t } = useLanguage();
 
   useEffect(() => {
     productService.getFeatured()
@@ -46,11 +48,11 @@ const Home = () => {
             🌾 Fresh from Farm to Your Table
           </div>
           <h1 className="hero-title animate-fade" style={{ animationDelay: '0.1s' }}>
-            Buy Fresh Produce<br />
-            <span className="gradient-text">Directly from Farmers</span>
+            {t('buyFresh')}<br />
+            <span className="gradient-text">{t('directly')}</span>
           </h1>
           <p className="hero-subtitle animate-fade" style={{ animationDelay: '0.2s' }}>
-            Find fresh produce, compare farmer listings and arrange orders directly with the people who grow it.
+            {t('heroDescription')}
           </p>
 
           {/* Search */}
@@ -59,13 +61,13 @@ const Home = () => {
               <FiSearch size={18} className="search-icon" />
               <input
                 type="text"
-                placeholder="Search tomatoes, chili, wheat..."
+                placeholder={t('searchPlaceholder')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="hero-search-input"
               />
               <button type="submit" className="btn btn-primary">
-                Search <FiArrowRight />
+                {t('search')} <FiArrowRight />
               </button>
             </div>
           </form>
@@ -76,8 +78,8 @@ const Home = () => {
       {/* Categories */}
       <section className="section">
         <div className="container">
-          <h2 className="section-title">Shop by Category</h2>
-          <p className="section-subtitle">Browse fresh produce across all major agricultural categories</p>
+          <h2 className="section-title">{t('shopCategory')}</h2>
+          <p className="section-subtitle">{t('categoryDescription')}</p>
           <div className="categories-grid">
             {CATEGORIES.map((cat) => (
               <Link
@@ -100,11 +102,11 @@ const Home = () => {
         <div className="container">
           <div className="section-header">
             <div>
-              <h2 className="section-title">Featured Products</h2>
-              <p className="section-subtitle">Fresh produce listed directly by local farmers</p>
+              <h2 className="section-title">{t('featured')}</h2>
+              <p className="section-subtitle">{t('featuredDescription')}</p>
             </div>
             <Link to="/products" className="btn btn-outline">
-              View All <FiArrowRight />
+              {t('viewAll')} <FiArrowRight />
             </Link>
           </div>
 

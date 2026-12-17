@@ -4,7 +4,10 @@ import { Toaster } from 'react-hot-toast';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { LanguageProvider } from './context/LanguageContext';
+import { AccessibilityProvider } from './context/AccessibilityContext';
 import Navbar from './components/Navbar/Navbar';
+import AccessibilityControls from './components/AccessibilityControls/AccessibilityControls';
 import ProtectedRoute from './components/ProtectedRoute';
 
 const Home = lazy(() => import('./pages/Home/Home'));
@@ -42,9 +45,12 @@ function App() {
   return (
     <BrowserRouter>
       <ThemeProvider>
+        <LanguageProvider>
+        <AccessibilityProvider>
         <AuthProvider>
           <CartProvider>
           <Navbar />
+          <AccessibilityControls />
           <Toaster
             position="top-right"
             toastOptions={{
@@ -137,6 +143,8 @@ function App() {
           </Suspense>
           </CartProvider>
         </AuthProvider>
+        </AccessibilityProvider>
+        </LanguageProvider>
       </ThemeProvider>
     </BrowserRouter>
   );

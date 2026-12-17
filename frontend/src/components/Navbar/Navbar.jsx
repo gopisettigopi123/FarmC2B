@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useTheme } from '../../context/ThemeContext';
+import { useLanguage } from '../../context/LanguageContext';
 import {
   FiShoppingCart, FiMenu, FiX, FiUser, FiLogOut,
   FiPackage, FiMessageSquare, FiHome, FiSearch,
@@ -16,6 +17,7 @@ const Navbar = () => {
   const { user, isAuthenticated, logout } = useAuth();
   const { cartCount } = useCart();
   const { toggleTheme, isDark } = useTheme();
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -59,20 +61,20 @@ const Navbar = () => {
         {/* Desktop Nav Links */}
         <nav className="navbar-links">
           <Link to="/" className={`nav-link ${isActive('/') ? 'active' : ''}`}>
-            <FiHome size={15} /> Home
+            <FiHome size={15} /> {t('home')}
           </Link>
           <Link to="/products" className={`nav-link ${isActive('/products') ? 'active' : ''}`}>
-            <FiSearch size={15} /> Marketplace
+            <FiSearch size={15} /> {t('marketplace')}
           </Link>
           <Link to="/pools" className={`nav-link ${isActive('/pools') ? 'active' : ''}`}>
-            <FiUsers size={15} /> Bulk Pools
+            <FiUsers size={15} /> {t('bulkPools')}
           </Link>
           <Link to="/requirements" className={`nav-link ${isActive('/requirements') ? 'active' : ''}`}>
-            <FiClipboard size={15} /> Buyer Requests
+            <FiClipboard size={15} /> {t('buyerRequests')}
           </Link>
           {isAuthenticated && (
             <Link to="/messages" className={`nav-link ${isActive('/messages') ? 'active' : ''}`}>
-              <FiMessageSquare size={15} /> Messages
+              <FiMessageSquare size={15} /> {t('messages')}
             </Link>
           )}
         </nav>
@@ -84,7 +86,7 @@ const Navbar = () => {
           <button
             className="theme-toggle-btn"
             onClick={toggleTheme}
-            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            title={isDark ? t('lightMode') : t('darkMode')}
             aria-label="Toggle theme"
             aria-pressed={isDark}
           >
@@ -160,8 +162,8 @@ const Navbar = () => {
             </>
           ) : (
             <div className="auth-buttons">
-              <Link to="/login" className="btn btn-secondary btn-sm">Login</Link>
-              <Link to="/register" className="btn btn-primary btn-sm">Get Started</Link>
+              <Link to="/login" className="btn btn-secondary btn-sm">{t('login')}</Link>
+              <Link to="/register" className="btn btn-primary btn-sm">{t('getStarted')}</Link>
             </div>
           )}
 
@@ -181,29 +183,29 @@ const Navbar = () => {
       {/* Mobile Menu */}
       {menuOpen && (
         <nav id="mobile-navigation" className="mobile-menu animate-fade" aria-label="Mobile navigation">
-          <Link to="/" className="mobile-link">Home</Link>
-          <Link to="/products" className="mobile-link">Marketplace</Link>
-          <Link to="/pools" className="mobile-link">Bulk Pools</Link>
-          <Link to="/requirements" className="mobile-link">Buyer Requests</Link>
+          <Link to="/" className="mobile-link">{t('home')}</Link>
+          <Link to="/products" className="mobile-link">{t('marketplace')}</Link>
+          <Link to="/pools" className="mobile-link">{t('bulkPools')}</Link>
+          <Link to="/requirements" className="mobile-link">{t('buyerRequests')}</Link>
           {isAuthenticated && (
             <>
-              <Link to="/messages" className="mobile-link">Messages</Link>
-              <Link to="/dashboard" className="mobile-link">Dashboard</Link>
-              <Link to="/orders" className="mobile-link">Orders</Link>
+              <Link to="/messages" className="mobile-link">{t('messages')}</Link>
+              <Link to="/dashboard" className="mobile-link">{t('dashboard')}</Link>
+              <Link to="/orders" className="mobile-link">{t('orders')}</Link>
               {user?.role === 'buyer' && (
                 <Link to="/my-sellers" className="mobile-link">My Sellers</Link>
               )}
               {user?.role === 'farmer' && (
                 <Link to="/my-customers" className="mobile-link">My Customers</Link>
               )}
-              <Link to="/profile" className="mobile-link">Profile</Link>
-              <button className="mobile-link mobile-logout" onClick={handleLogout}>Logout</button>
+              <Link to="/profile" className="mobile-link">{t('profile')}</Link>
+              <button className="mobile-link mobile-logout" onClick={handleLogout}>{t('logout')}</button>
             </>
           )}
           {!isAuthenticated && (
             <div className="mobile-auth">
-              <Link to="/login" className="btn btn-secondary btn-full">Login</Link>
-              <Link to="/register" className="btn btn-primary btn-full">Get Started</Link>
+              <Link to="/login" className="btn btn-secondary btn-full">{t('login')}</Link>
+              <Link to="/register" className="btn btn-primary btn-full">{t('getStarted')}</Link>
             </div>
           )}
           {/* Mobile theme toggle */}
