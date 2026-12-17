@@ -36,6 +36,13 @@ export const orderService = {
   getFarmerStats: () => api.get('/orders/stats/farmer'),
 };
 
+export const purchaseRequestService = {
+  create: (data, idempotencyKey) => api.post('/purchase-requests', data, { headers: { 'Idempotency-Key': idempotencyKey } }),
+  getMine: (params) => api.get('/purchase-requests', { params }),
+  getOne: (id) => api.get(`/purchase-requests/${id}`),
+  updateStatus: (id, data) => api.patch(`/purchase-requests/${id}/status`, data),
+};
+
 export const requirementService = {
   getAll: (params) => api.get('/requirements', { params }),
   getOne: (id) => api.get(`/requirements/${id}`),

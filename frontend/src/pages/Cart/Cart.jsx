@@ -1,8 +1,8 @@
-import { useRef, useState, useEffect } from 'react';
+import { useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
-import { orderService, transportService } from '../../services';
+import { purchaseRequestService } from '../../services';
 import toast from 'react-hot-toast';
 import { FiTrash2, FiMinus, FiPlus, FiShoppingCart } from 'react-icons/fi';
 import './Cart.css';
@@ -14,8 +14,7 @@ const Cart = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
-  const [transportEstimate, setTransportEstimate] = useState(0);
-  const checkoutKey = useRef(globalThis.crypto.randomUUID());
+  const requestKey = useRef(globalThis.crypto.randomUUID());
   
   const [address, setAddress] = useState({
     name: user?.name || '',
@@ -26,6 +25,7 @@ const Cart = () => {
     pincode: '',
     country: 'India',
   });
+  const [requestDetails, setRequestDetails] = useState({ preferredDeliveryDate: '', qualityRequirements: '', additionalRequirements: '' });
 
   const getImageUrl = (img) => img && (img.startsWith('http') ? img : `${API_URL}${img}`);
   const useCurrentLocation = () => {
@@ -33,13 +33,7 @@ const Cart = () => {
     navigator.geolocation.getCurrentPosition(({ coords }) => { setAddress((current) => ({ ...current, lat: coords.latitude, lng: coords.longitude })); toast.success('Delivery coordinates saved'); }, () => toast.error('Location permission is required'));
   };
 
-  useEffect(() => {
-    if (!cartItems.length) { setTransportEstimate(0); return; }
-    transportService.estimate({ loadWeightKg: cartItems.reduce((sum, item) => sum + item.cartQty, 0), vehicleType: 'Mini Truck' })
-      .then((response) => setTransportEstimate(response.data.charge || 0)).catch(() => setTransportEstimate(0));
-  }, [cartItems]);
-
-  const handleOrder = async () => {
+  const handleRequest = async () => {
     if (!address.name || !address.phone || !address.street || !address.city || !address.state || !address.pincode) {
       return toast.error('Please fill in your delivery address');
     }
@@ -52,12 +46,16 @@ const Cart = () => {
         quantity: item.cartQty,
       }));
 
-      await orderService.place({ items, deliveryAddress: address, paymentMethod: 'COD' }, checkoutKey.current);
+      await purchaseRequestService.create({
+        items: items.map((item) => ({ ...item, offeredPrice: cartItems.find((cartItem) => cartItem._id === item.product)?.price })),
+        deliveryAddress: address,
+        ...requestDetails,
+      }, requestKey.current);
       clearCart();
-      toast.success('Your orders have been placed with the farmers!');
-      navigate('/orders');
+      toast.success('Purchase request sent to the farmers');
+      navigate('/purchase-requests');
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to place order');
+      toast.error(err.response?.data?.message || 'Failed to send purchase request');
     } finally {
       setLoading(false);
     }
@@ -125,7 +123,7 @@ const Cart = () => {
           <div className="checkout-sidebar">
             {/* Address form */}
             <div className="card card-body checkout-address">
-              <h3 style={{ fontFamily: 'Outfit, sans-serif', marginBottom: 16 }}>Delivery Address</h3>
+              <h3 style={{ fontFamily: 'Outfit, sans-serif', marginBottom: 16 }}>Request delivery details</h3>
               <div className="form-group">
                 <label className="form-label">Full Name *</label>
                 <input className="form-control" value={address.name}
@@ -159,11 +157,23 @@ const Cart = () => {
                 <input className="form-control" value={address.pincode}
                   onChange={(e) => setAddress({ ...address, pincode: e.target.value })} />
               </div>
+              <div className="form-group">
+                <label className="form-label">Preferred delivery date</label>
+                <input type="date" className="form-control" min={new Date().toISOString().slice(0, 10)} value={requestDetails.preferredDeliveryDate} onChange={(e) => setRequestDetails({ ...requestDetails, preferredDeliveryDate: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Quality requirements</label>
+                <input className="form-control" placeholder="Example: Grade A, fresh harvest" value={requestDetails.qualityRequirements} onChange={(e) => setRequestDetails({ ...requestDetails, qualityRequirements: e.target.value })} />
+              </div>
+              <div className="form-group">
+                <label className="form-label">Additional requirements</label>
+                <textarea className="form-control" rows="3" placeholder="Notes for the farmer" value={requestDetails.additionalRequirements} onChange={(e) => setRequestDetails({ ...requestDetails, additionalRequirements: e.target.value })} />
+              </div>
             </div>
 
             {/* Order summary */}
             <div className="card card-body order-summary">
-              <h3 style={{ fontFamily: 'Outfit, sans-serif', marginBottom: 16 }}>Order Summary</h3>
+              <h3 style={{ fontFamily: 'Outfit, sans-serif', marginBottom: 16 }}>Purchase request summary</h3>
               {cartItems.map((item) => (
                 <div key={item._id} className="summary-row">
                   <span>{item.name} × {item.cartQty}</span>
@@ -172,25 +182,20 @@ const Cart = () => {
               ))}
               <div className="divider" />
               <div className="summary-row"><span>Product subtotal</span><span>₹{cartTotal.toLocaleString()}</span></div>
-              <div className="summary-row"><span>Estimated transportation</span><span>₹{transportEstimate.toLocaleString()}</span></div>
+              <div className="summary-row"><span>Transportation</span><span>Pending admin assignment</span></div>
               <div className="divider" />
               <div className="summary-row total-row">
-                <span>Estimated payable</span>
+                <span>Proposed product value</span>
                 <span>₹{cartTotal.toLocaleString()}</span>
               </div>
-              <p className="transport-note">Final transportation charges are calculated by FarmC2B administration after pickup and route confirmation.</p>
-              <div className="summary-method">
-                <span className="badge badge-yellow">
-                  💵 Pay on Delivery (COD)
-                </span>
-              </div>
+              <p className="transport-note">The farmer will review this request and can accept, reject, or negotiate the terms. No inventory is reserved yet.</p>
               <button
                 className="btn btn-primary btn-full btn-lg"
-                onClick={handleOrder}
+                onClick={handleRequest}
                 disabled={loading}
                 style={{ marginTop: 8 }}
               >
-                {loading ? 'Placing Order...' : 'Place Order'}
+                {loading ? 'Sending Request...' : 'Send Purchase Request'}
               </button>
             </div>
           </div>

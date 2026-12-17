@@ -27,6 +27,7 @@ const quotationRoutes = require('./routes/quotationRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const transportRoutes = require('./routes/transportRoutes');
+const purchaseRequestRoutes = require('./routes/purchaseRequestRoutes');
 
 // Connect to MongoDB
 connectDB();
@@ -123,6 +124,7 @@ app.use('/api/quotations', quotationRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/transport', transportRoutes);
+app.use('/api/purchase-requests', purchaseRequestRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

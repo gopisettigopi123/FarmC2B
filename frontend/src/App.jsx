@@ -34,6 +34,7 @@ const NegotiationDetail = lazy(() => import('./pages/Negotiations/NegotiationDet
 const Admin = lazy(() => import('./pages/Admin/Admin'));
 const DriverShipments = lazy(() => import('./pages/Driver/DriverShipments'));
 const Notifications = lazy(() => import('./pages/Notifications/Notifications'));
+const PurchaseRequests = lazy(() => import('./pages/PurchaseRequests/PurchaseRequests'));
 
 const PageLoading = () => (
   <main className="page-wrapper route-loading" aria-live="polite" aria-busy="true">
@@ -90,6 +91,8 @@ function App() {
             <Route path="/orders/:id" element={
               <ProtectedRoute><Orders /></ProtectedRoute>
             } />
+            <Route path="/purchase-requests" element={<ProtectedRoute><PurchaseRequests /></ProtectedRoute>} />
+            <Route path="/purchase-requests/:id" element={<ProtectedRoute><PurchaseRequests /></ProtectedRoute>} />
             <Route path="/messages" element={
               <ProtectedRoute><Messages /></ProtectedRoute>
             } />
