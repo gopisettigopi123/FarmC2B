@@ -90,25 +90,25 @@ const NegotiationDetail = () => {
 
   const isBuyer = quotation.buyer?._id === user?._id;
   const canRespond = quotation.status === 'pending' && quotation.currentOfferBy?._id !== user?._id;
-  const listingName = quotation.requirement?.cropName || quotation.product?.name || 'Crop offer';
-  const listingUnit = quotation.requirement?.unit || quotation.product?.priceUnit || 'unit';
+  const listingName = quotation.purchaseRequest?.items?.[0]?.name || quotation.requirement?.cropName || quotation.product?.name || 'Crop offer';
+  const listingUnit = quotation.purchaseRequest?.items?.[0]?.unit || quotation.requirement?.unit || quotation.product?.priceUnit || 'unit';
   const counterpartId = isBuyer ? quotation.farmer?._id : quotation.buyer?._id;
 
   return (
     <main className="page-wrapper negotiation-page">
       <div className="container negotiation-container">
         <Link
-          to={quotation.requirement ? `/requirements/${quotation.requirement._id}` : `/products/${quotation.product?._id}`}
+          to={quotation.purchaseRequest ? `/purchase-requests/${quotation.purchaseRequest._id}` : quotation.requirement ? `/requirements/${quotation.requirement._id}` : `/products/${quotation.product?._id}`}
           className="requirement-back-link"
         >
-          <FiArrowLeft /> Back to {quotation.requirement ? 'requirement' : 'product'}
+          <FiArrowLeft /> Back to {quotation.purchaseRequest ? 'purchase request' : quotation.requirement ? 'requirement' : 'product'}
         </Link>
 
         <div className="negotiation-layout">
           <section className="card negotiation-main-card">
             <div className="negotiation-header">
               <div>
-                <span className="eyebrow">{quotation.requirement ? 'Buyer requirement' : 'Product offer'}</span>
+                <span className="eyebrow">{quotation.purchaseRequest ? 'Purchase request' : quotation.requirement ? 'Buyer requirement' : 'Product offer'}</span>
                 <h1>{listingName}</h1>
               </div>
               <div className="negotiation-header-actions">

@@ -3,6 +3,7 @@ const Product = require('../models/Product');
 const Quotation = require('../models/Quotation');
 const Requirement = require('../models/Requirement');
 const Order = require('../models/Order');
+const PurchaseRequest = require('../models/PurchaseRequest');
 
 const OFFER_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -13,6 +14,7 @@ const populateQuotation = (query) => query
   .populate('acceptedBy', 'name role')
   .populate('history.actor', 'name role')
   .populate('requirement', 'cropName variety quantity unit expectedPrice location deliveryDate status')
+  .populate('purchaseRequest', 'status deliveryAddress preferredDeliveryDate qualityRequirements additionalRequirements')
   .populate('product', 'name price priceUnit quantity minimumOrderQuantity farmer')
   .populate('order');
 
@@ -81,9 +83,10 @@ exports.getQuotation = async (req, res, next) => {
 
 exports.createQuotation = async (req, res, next) => {
   try {
-    const { requirementId, productId, price, quantity, message } = req.body;
-    if (!isValidOffer(price, quantity) || Boolean(requirementId) === Boolean(productId)) {
-      return res.status(400).json({ success: false, message: 'Provide one valid product or requirement offer with price and quantity' });
+    const { requirementId, productId, purchaseRequestId, price, quantity, message } = req.body;
+    const sourceCount = purchaseRequestId ? 1 : [requirementId, productId].filter(Boolean).length;
+    if (!isValidOffer(price, quantity) || sourceCount !== 1) {
+      return res.status(400).json({ success: false, message: 'Provide one valid product, requirement, or purchase request offer with price and quantity' });
     }
     if (message !== undefined && (typeof message !== 'string' || message.length > 500)) {
       return res.status(400).json({ success: false, message: 'Offer message cannot exceed 500 characters' });
@@ -101,7 +104,22 @@ exports.createQuotation = async (req, res, next) => {
     let farmerId;
     let offerExpiry = new Date(Date.now() + OFFER_LIFETIME_MS);
 
-    if (requirementId) {
+    if (purchaseRequestId) {
+      if (req.user.role !== 'buyer' && req.user.role !== 'farmer') return res.status(403).json({ success: false, message: 'Only request participants can negotiate' });
+      if (!mongoose.isValidObjectId(purchaseRequestId)) return res.status(400).json({ success: false, message: 'Invalid purchase request ID' });
+      const purchaseRequest = await PurchaseRequest.findById(purchaseRequestId);
+      if (!purchaseRequest) return res.status(404).json({ success: false, message: 'Purchase request not found' });
+      if (![purchaseRequest.buyer, purchaseRequest.farmer].some((id) => id.toString() === req.user._id.toString())) return res.status(403).json({ success: false, message: 'You are not a participant in this request' });
+      if (['Rejected', 'Withdrawn', 'Expired', 'Converted to Order'].includes(purchaseRequest.status)) return res.status(409).json({ success: false, message: 'This purchase request is no longer negotiable' });
+      const requestedItem = purchaseRequest.items.find((item) => item.product.toString() === productId?.toString()) || purchaseRequest.items[0];
+      if (!requestedItem || quantity > requestedItem.quantity) return res.status(400).json({ success: false, message: 'Offer quantity cannot exceed the requested quantity' });
+      const sourceProduct = await Product.findById(requestedItem.product);
+      if (!sourceProduct || !sourceProduct.isAvailable || quantity > sourceProduct.quantity) return res.status(409).json({ success: false, message: 'The requested product is no longer available' });
+      buyerId = purchaseRequest.buyer;
+      farmerId = purchaseRequest.farmer;
+      product = sourceProduct;
+      if (purchaseRequest.expiresAt < offerExpiry) offerExpiry = purchaseRequest.expiresAt;
+    } else if (requirementId) {
       if (req.user.role !== 'farmer' || !mongoose.isValidObjectId(requirementId)) {
         return res.status(403).json({ success: false, message: 'Only farmers can quote on valid buyer requirements' });
       }
@@ -136,7 +154,9 @@ exports.createQuotation = async (req, res, next) => {
     }
 
     let existingOffer = await Quotation.findOne(
-      requirement
+      purchaseRequestId
+        ? { purchaseRequest: purchaseRequestId }
+        : requirement
         ? { requirement: requirement._id, farmer: farmerId }
         : { product: product._id, buyer: buyerId }
     );
@@ -171,6 +191,7 @@ exports.createQuotation = async (req, res, next) => {
         { new: true, runValidators: true }
       );
       if (!reopened) return res.status(409).json({ success: false, message: 'Offer changed; refresh and try again' });
+      if (purchaseRequestId) await PurchaseRequest.updateOne({ _id: purchaseRequestId, status: { $in: ['Submitted', 'Under Review'] } }, { $set: { status: 'Negotiating' }, $push: { history: { status: 'Negotiating', actor: req.user._id, note: 'Structured negotiation started' } } });
       return res.status(201).json({
         success: true,
         quotation: await populateQuotation(Quotation.findById(reopened._id)),
@@ -178,7 +199,7 @@ exports.createQuotation = async (req, res, next) => {
     }
 
     const quotation = await Quotation.create({
-      ...(requirement ? { requirement: requirement._id } : { product: product._id }),
+      ...(purchaseRequestId ? { purchaseRequest: purchaseRequestId, product: product._id } : requirement ? { requirement: requirement._id } : { product: product._id }),
       buyer: buyerId,
       farmer: farmerId,
       currentPrice: price,
@@ -194,6 +215,8 @@ exports.createQuotation = async (req, res, next) => {
         expiresAt: offerExpiry,
       }],
     });
+
+    if (purchaseRequestId) await PurchaseRequest.updateOne({ _id: purchaseRequestId, status: { $in: ['Submitted', 'Under Review'] } }, { $set: { status: 'Negotiating' }, $push: { history: { status: 'Negotiating', actor: req.user._id, note: 'Structured negotiation started' } } });
 
     res.status(201).json({
       success: true,
@@ -299,6 +322,11 @@ exports.respondToQuotation = async (req, res, next) => {
 
     const updated = await Quotation.findOneAndUpdate(conditions, update, { new: true, runValidators: true });
     if (!updated) return res.status(409).json({ success: false, message: 'Offer changed; refresh and try again' });
+
+    if (quotation.purchaseRequest) {
+      const nextStatus = action === 'counter' ? 'Negotiating' : action === 'accept' ? 'Offer Accepted' : 'Rejected';
+      await PurchaseRequest.updateOne({ _id: quotation.purchaseRequest, status: { $nin: ['Converted to Order', 'Rejected', 'Withdrawn', 'Expired'] } }, { $set: { status: nextStatus }, $push: { history: { status: nextStatus, actor: req.user._id, note: `Negotiation offer ${action}ed` } } });
+    }
 
     res.json({
       success: true,

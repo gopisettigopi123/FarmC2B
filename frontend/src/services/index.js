@@ -55,6 +55,7 @@ export const quotationService = {
   getMine: () => api.get('/quotations/mine'),
   getOne: (id) => api.get(`/quotations/${id}`),
   create: (data) => api.post('/quotations', data),
+  createFromRequest: (data) => api.post('/quotations', data),
   respond: (id, data) => api.post(`/quotations/${id}/respond`, data),
   convert: (id, deliveryAddress) => api.post(`/quotations/${id}/convert`, { deliveryAddress }),
 };

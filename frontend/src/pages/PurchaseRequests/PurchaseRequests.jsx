@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { purchaseRequestService } from '../../services';
+import { purchaseRequestService, quotationService } from '../../services';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
 
@@ -10,6 +10,7 @@ const PurchaseRequests = () => {
   const [requests, setRequests] = useState([]);
   const [request, setRequest] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [startingNegotiation, setStartingNegotiation] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -23,6 +24,16 @@ const PurchaseRequests = () => {
       setRequest(response.data.request);
       toast.success(`Request marked ${status}`);
     } catch (error) { toast.error(error.response?.data?.message || 'Unable to update request'); }
+  };
+
+  const startNegotiation = async () => {
+    const item = request?.items?.[0];
+    if (!item) return;
+    setStartingNegotiation(true);
+    try {
+      const response = await quotationService.createFromRequest({ purchaseRequestId: request._id, productId: item.product?._id || item.product, price: item.offeredPrice, quantity: item.quantity, message: 'Let us discuss the requested quantity and price.' });
+      window.location.assign(`/negotiations/${response.data.quotation._id}`);
+    } catch (error) { toast.error(error.response?.data?.message || 'Unable to start negotiation'); } finally { setStartingNegotiation(false); }
   };
 
   if (loading) return <main className="page-wrapper"><div className="container" style={{ paddingTop: 28 }}><div className="card card-body">Loading purchase requests…</div></div></main>;
@@ -41,8 +52,9 @@ const PurchaseRequests = () => {
         {request.preferredDeliveryDate && <p><strong>Preferred date:</strong> {new Date(request.preferredDeliveryDate).toLocaleDateString()}</p>}
         {request.qualityRequirements && <p><strong>Quality:</strong> {request.qualityRequirements}</p>}
         {request.additionalRequirements && <p><strong>Additional requirements:</strong> {request.additionalRequirements}</p>}
+        {!['Rejected', 'Withdrawn', 'Expired', 'Converted to Order'].includes(request.status) && <button className="btn btn-secondary" onClick={startNegotiation} disabled={startingNegotiation}>{startingNegotiation ? 'Opening negotiation…' : 'Open structured negotiation'}</button>}
         {farmerView && request.status === 'Submitted' && <div style={{ display: 'flex', gap: 8, marginTop: 16 }}><button className="btn btn-secondary" onClick={() => updateStatus('Rejected')}>Reject</button><button className="btn btn-primary" onClick={() => updateStatus('Under Review')}>Review Request</button></div>}
-        {farmerView && request.status === 'Under Review' && <div style={{ display: 'flex', gap: 8, marginTop: 16 }}><button className="btn btn-secondary" onClick={() => updateStatus('Rejected')}>Reject</button><button className="btn btn-secondary" onClick={() => updateStatus('Negotiating')}>Negotiate</button><button className="btn btn-primary" onClick={() => updateStatus('Offer Accepted')}>Accept Offer</button></div>}
+        {farmerView && request.status === 'Under Review' && <div style={{ display: 'flex', gap: 8, marginTop: 16 }}><button className="btn btn-secondary" onClick={() => updateStatus('Rejected')}>Reject</button><button className="btn btn-primary" onClick={startNegotiation} disabled={startingNegotiation}>{startingNegotiation ? 'Opening negotiation…' : 'Negotiate request'}</button></div>}
       </div>
     </div></main>;
   }

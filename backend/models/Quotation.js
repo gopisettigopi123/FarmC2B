@@ -20,6 +20,7 @@ const historySchema = new mongoose.Schema(
 const quotationSchema = new mongoose.Schema(
   {
     requirement: { type: mongoose.Schema.Types.ObjectId, ref: 'Requirement' },
+    purchaseRequest: { type: mongoose.Schema.Types.ObjectId, ref: 'PurchaseRequest' },
     product: { type: mongoose.Schema.Types.ObjectId, ref: 'Product' },
     buyer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     farmer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
@@ -49,6 +50,10 @@ quotationSchema.index(
 quotationSchema.index(
   { product: 1, buyer: 1 },
   { unique: true, partialFilterExpression: { product: { $type: 'objectId' } } }
+);
+quotationSchema.index(
+  { purchaseRequest: 1 },
+  { unique: true, partialFilterExpression: { purchaseRequest: { $type: 'objectId' } } }
 );
 quotationSchema.index({ buyer: 1, status: 1, updatedAt: -1 });
 quotationSchema.index({ farmer: 1, status: 1, updatedAt: -1 });
