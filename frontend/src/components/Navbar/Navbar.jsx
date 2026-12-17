@@ -8,7 +8,7 @@ import {
   FiShoppingCart, FiMenu, FiX, FiUser, FiLogOut,
   FiPackage, FiMessageSquare, FiHome, FiSearch,
   FiBarChart2, FiChevronDown, FiSun, FiMoon, FiUsers, FiClipboard
-  , FiShield, FiBell
+  , FiShield, FiBell, FiTruck
 } from 'react-icons/fi';
 import { notificationService } from '../../services';
 import './Navbar.css';
@@ -152,6 +152,7 @@ const Navbar = () => {
                       <Link to="/my-customers" className="dropdown-item"><FiUsers size={15} /> My Customers</Link>
                     )}
                     <Link to="/profile" className="dropdown-item"><FiUser size={15} /> Profile</Link>
+                    {user?.role === 'driver' && <Link to="/driver" className="dropdown-item"><FiTruck size={15} /> Assigned shipments</Link>}
                     <div className="divider" />
                     <button className="dropdown-item dropdown-logout" onClick={handleLogout}>
                       <FiLogOut size={15} /> Logout
@@ -199,6 +200,7 @@ const Navbar = () => {
                 <Link to="/my-customers" className="mobile-link">My Customers</Link>
               )}
               <Link to="/profile" className="mobile-link">{t('profile')}</Link>
+              {user?.role === 'driver' && <Link to="/driver" className="mobile-link">Assigned shipments</Link>}
               <button className="mobile-link mobile-logout" onClick={handleLogout}>{t('logout')}</button>
             </>
           )}

@@ -3,6 +3,7 @@ const Product = require('../models/Product');
 const Requirement = require('../models/Requirement');
 const mongoose = require('mongoose');
 const { createNotification } = require('../services/notificationService');
+const { notifyAdminsOfAcceptedOrder } = require('./transportController');
 
 // @desc    Place new order
 // @route   POST /api/orders
@@ -124,6 +125,7 @@ exports.placeOrder = async (req, res, next) => {
         ...(checkoutKey ? { checkoutKey } : {}),
         items: group.items,
         totalAmount: group.totalAmount,
+        finalAmount: group.totalAmount,
         deliveryAddress,
         paymentMethod: 'COD',
         isPreOrder: group.isPreOrder,
@@ -274,9 +276,9 @@ exports.updateOrderStatus = async (req, res, next) => {
     const validNextStatuses = isFarmerOwner
       ? {
           Pending: ['Accepted', 'Rejected'],
-          Accepted: order.isPreOrder ? ['Harvested'] : ['Shipped'],
-          Harvested: ['Shipped'],
-          Shipped: ['Delivered'],
+          Accepted: order.isPreOrder ? ['Harvested'] : [],
+          Harvested: [],
+          Shipped: [],
         }[order.status] || []
       : order.status === 'Pending' ? ['Cancelled'] : [];
 
@@ -340,6 +342,7 @@ exports.updateOrderStatus = async (req, res, next) => {
       body: `Order #${order._id.toString().slice(-8).toUpperCase()} is now ${status}.`,
       link: `/orders/${order._id}`,
     });
+    if (status === 'Accepted') await notifyAdminsOfAcceptedOrder(updatedOrder, req.user._id);
 
     res.json({ success: true, order: updatedOrder });
   } catch (error) {

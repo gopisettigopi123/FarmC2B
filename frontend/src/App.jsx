@@ -32,6 +32,7 @@ const Requirements = lazy(() => import('./pages/Requirements/Requirements'));
 const RequirementDetail = lazy(() => import('./pages/Requirements/RequirementDetail'));
 const NegotiationDetail = lazy(() => import('./pages/Negotiations/NegotiationDetail'));
 const Admin = lazy(() => import('./pages/Admin/Admin'));
+const DriverShipments = lazy(() => import('./pages/Driver/DriverShipments'));
 const Notifications = lazy(() => import('./pages/Notifications/Notifications'));
 
 const PageLoading = () => (
@@ -130,6 +131,7 @@ function App() {
               <ProtectedRoute><Profile /></ProtectedRoute>
             } />
             <Route path="/admin" element={<ProtectedRoute roles={['admin']}><Admin /></ProtectedRoute>} />
+            <Route path="/driver" element={<ProtectedRoute roles={['driver']}><DriverShipments /></ProtectedRoute>} />
 
             {/* 404 */}
             <Route path="*" element={

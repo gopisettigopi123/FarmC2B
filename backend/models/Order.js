@@ -34,6 +34,8 @@ const orderSchema = new mongoose.Schema(
       required: true,
       min: 0,
     },
+    transportationCharge: { type: Number, min: 0, default: 0 },
+    finalAmount: { type: Number, min: 0 },
     status: {
       type: String,
       enum: ['Pending', 'Accepted', 'Rejected', 'Shipped', 'Delivered', 'Cancelled', 'Harvested'],
@@ -62,6 +64,8 @@ const orderSchema = new mongoose.Schema(
       state: { type: String, required: true },
       pincode: { type: String, required: true },
       country: { type: String, default: 'India' },
+      lat: { type: Number, min: -90, max: 90 },
+      lng: { type: Number, min: -180, max: 180 },
     },
     paymentMethod: {
       type: String,

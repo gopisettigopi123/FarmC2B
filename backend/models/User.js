@@ -25,7 +25,7 @@ const userSchema = new mongoose.Schema(
     },
     role: {
       type: String,
-      enum: ['farmer', 'buyer', 'admin'],
+      enum: ['farmer', 'buyer', 'admin', 'driver'],
       default: 'buyer',
     },
     phone: {
@@ -39,6 +39,7 @@ const userSchema = new mongoose.Schema(
     // Farmer-specific fields
     farmName: { type: String, trim: true },
     farmLocation: { type: String, trim: true },
+    farmCoordinates: { lat: { type: Number, min: -90, max: 90 }, lng: { type: Number, min: -180, max: 180 } },
     farmDescription: { type: String },
     isVerified: { type: Boolean, default: false },
     verificationStatus: {

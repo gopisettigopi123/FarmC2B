@@ -6,7 +6,6 @@ const dotenv = require('dotenv');
 const cors = require('cors');
 const morgan = require('morgan');
 const path = require('path');
-const { chatLimiter, generalLimiter } = require('./middleware/rateLimiter');
 
 dotenv.config();
 
@@ -27,6 +26,7 @@ const requirementRoutes = require('./routes/requirementRoutes');
 const quotationRoutes = require('./routes/quotationRoutes');
 const notificationRoutes = require('./routes/notificationRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+const transportRoutes = require('./routes/transportRoutes');
 
 // Connect to MongoDB
 connectDB();
@@ -82,6 +82,15 @@ io.on('connection', (socket) => {
     io.to(recipientId).emit('typing', { senderId: userId, isTyping: Boolean(isTyping) });
   });
 
+  socket.on('joinShipment', async (shipmentId) => {
+    if (!mongoose.isValidObjectId(shipmentId)) return;
+    const Shipment = require('./models/Shipment');
+    const shipment = await Shipment.findById(shipmentId).populate('orders', 'buyer farmer').populate('driver', 'user');
+    if (!shipment) return;
+    const allowed = shipment.orders.some((order) => [order.buyer, order.farmer].some((id) => id?.toString() === userId)) || shipment.driver?.user?.toString() === userId;
+    if (allowed) socket.join(`shipment:${shipmentId}`);
+  });
+
   socket.on('disconnect', () => {
     const sockets = onlineUsers.get(userId);
     if (sockets) {
@@ -99,9 +108,6 @@ app.use(express.urlencoded({ extended: true }));
 app.use(morgan(process.env.NODE_ENV === 'development' ? 'dev' : 'combined'));
 
 // Rate limiting by route group
-app.use('/api/messages', chatLimiter);
-app.use('/api', generalLimiter); // Apply general limit to all /api routes (including /api/auth)
-
 // Serve uploaded files
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
@@ -116,6 +122,7 @@ app.use('/api/requirements', requirementRoutes);
 app.use('/api/quotations', quotationRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/transport', transportRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {

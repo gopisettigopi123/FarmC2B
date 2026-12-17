@@ -111,13 +111,13 @@ const Home = () => {
           </div>
 
           {loading ? (
-            <div className="grid-4">
+            <div className="grid-4 compact-home-grid">
               {Array.from({ length: 8 }).map((_, i) => (
                 <div key={i} className="card skeleton" style={{ height: 320 }} />
               ))}
             </div>
           ) : featured.length > 0 ? (
-            <div className="grid-4">
+            <div className="grid-4 compact-home-grid">
               {featured.map((product) => (
                 <CompactProductCard key={product._id} product={product} />
               ))}

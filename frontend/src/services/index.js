@@ -88,3 +88,26 @@ export const adminService = {
   moderateProduct: (id, data) => api.patch(`/admin/products/${id}/moderate`, data),
   getActivity: () => api.get('/admin/activity'),
 };
+
+export const transportService = {
+  estimate: (data) => api.post('/transport/estimate', data),
+  getMine: () => api.get('/transport/mine'),
+  getOne: (id) => api.get(`/transport/shipments/${id}`),
+  confirmDelivery: (id) => api.post(`/transport/shipments/${id}/confirm`),
+  confirmCharge: (id, confirmed = true) => api.post(`/transport/shipments/${id}/confirm-charge`, { confirmed }),
+  getDashboard: () => api.get('/transport/dashboard'),
+  getVehicles: () => api.get('/transport/vehicles'),
+  createVehicle: (data) => api.post('/transport/vehicles', data),
+  updateVehicle: (id, data) => api.patch(`/transport/vehicles/${id}`, data),
+  getDrivers: () => api.get('/transport/drivers'),
+  createDriver: (data) => api.post('/transport/drivers', data),
+  updateDriver: (id, data) => api.patch(`/transport/drivers/${id}`, data),
+  getPricing: () => api.get('/transport/pricing'),
+  updatePricing: (data) => api.patch('/transport/pricing', data),
+  getPending: () => api.get('/transport/pending'),
+  getShipments: (params) => api.get('/transport/shipments', { params }),
+  createShipment: (data) => api.post('/transport/shipments', data),
+  assignShipment: (id, data) => api.patch(`/transport/shipments/${id}/assign`, data),
+  updateStatus: (id, data) => api.patch(`/transport/shipments/${id}/status`, data),
+  updateLocation: (id, data) => api.post(`/transport/shipments/${id}/location`, data),
+};

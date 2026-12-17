@@ -1,0 +1,15 @@
+.driver-page { padding: 34px 0 70px; max-width: 920px; }
+.driver-heading { display: flex; justify-content: space-between; align-items: center; padding: 22px; margin-bottom: 18px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg-card); color: var(--primary-light); }
+.driver-heading h1 { color: var(--text-primary); margin: 4px 0; }
+.driver-heading p { color: var(--text-faint); margin: 0; }
+.driver-list { display: grid; gap: 14px; }
+.driver-shipment { padding: 16px; }
+.driver-shipment-top, .driver-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.driver-shipment-top strong { color: var(--primary-light); letter-spacing: .5px; }
+.driver-route { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+.driver-route > div { padding: 12px; border-radius: 10px; background: var(--bg-elevated); }
+.driver-route svg { color: var(--secondary); vertical-align: middle; margin-right: 5px; }
+.driver-route small { color: var(--text-faint); font-weight: 700; }
+.driver-route p { margin: 7px 0 0; color: var(--text-secondary); font-size: .88rem; }
+.tracking-note { display: block; margin-top: 12px; color: var(--text-faint); }
+@media (max-width: 600px) { .driver-route { grid-template-columns: 1fr; } .driver-actions > * { flex: 1; justify-content: center; } }

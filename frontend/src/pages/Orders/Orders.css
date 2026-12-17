@@ -148,3 +148,10 @@
 }
 .review-form-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
 .review-form-header h5 { font-size: 0.85rem; font-weight: 700; margin: 0; }
+.shipment-summary { border: 1px solid var(--primary); border-radius: 10px; padding: 12px; }
+.shipment-summary h4 { display: flex; gap: 6px; align-items: center; color: var(--primary-light); }
+.shipment-summary-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.shipment-summary-grid span { display: grid; gap: 2px; padding: 8px; background: var(--bg-elevated); border-radius: 7px; }
+.shipment-summary-grid small, .tracking-note { color: var(--text-faint); font-size: .7rem; }
+.shipment-summary-grid strong { font-size: .8rem; }
+@media (max-width: 620px) { .shipment-summary-grid { grid-template-columns: repeat(2, 1fr); } }

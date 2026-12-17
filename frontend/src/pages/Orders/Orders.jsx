@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { orderService, reviewService } from '../../services';
+import { orderService, reviewService, transportService } from '../../services';
 import StarRating from '../../components/StarRating/StarRating';
 import { useAuth } from '../../context/AuthContext';
 import toast from 'react-hot-toast';
@@ -31,6 +31,7 @@ const Orders = () => {
   const [reviewingItem, setReviewingItem] = useState(null); // {productId, orderId, farmerId, name}
   const [reviewData, setReviewData] = useState({ rating: 5, comment: '', title: '' });
   const [reviewLoading, setReviewLoading] = useState(false);
+  const [shipments, setShipments] = useState([]);
 
   const fetchOrders = async () => {
     setLoading(true);
@@ -46,6 +47,7 @@ const Orders = () => {
   };
 
   useEffect(() => { fetchOrders(); }, [filterStatus]);
+  useEffect(() => { transportService.getMine().then((response) => setShipments(response.data.shipments || [])).catch(() => {}); }, []);
 
   const handleUpdateStatus = async (orderId, status) => {
     setUpdating(true);
@@ -269,6 +271,16 @@ const Orders = () => {
                   </div>
                 )}
 
+                {shipments.filter((shipment) => shipment.orders?.some((order) => (order._id || order) === selectedOrder._id)).map((shipment) => (
+                  <div className="od-section shipment-summary" key={shipment._id}>
+                    <h4><FiTruck /> FarmC2B Transportation</h4>
+                    <div className="shipment-summary-grid"><span><small>Status</small><strong>{shipment.status}</strong></span><span><small>Tracking ID</small><strong>{shipment.trackingId}</strong></span><span><small>Charge</small><strong>₹{shipment.charge?.toLocaleString('en-IN')}</strong></span><span><small>Route</small><strong>{shipment.distanceKm ? `${shipment.distanceKm} km` : 'Pending route'}</strong></span></div>
+                    <p className="transport-note">Pickup: {shipment.pickupLocations?.[0]?.address || 'Pending'} · Delivery: {shipment.deliveryLocations?.[0]?.address || 'Pending'}</p>
+                    {shipment.lastLocation?.updatedAt ? <small className="tracking-note">Last location update: {new Date(shipment.lastLocation.updatedAt).toLocaleString()}</small> : <small className="tracking-note">Live tracking is unavailable until the driver grants location permission.</small>}
+                    {user?.role === 'buyer' && shipment.status === 'Delivered' && !shipment.buyerConfirmedAt && <button className="btn btn-primary btn-sm" onClick={() => transportService.confirmDelivery(shipment._id).then(() => { toast.success('Delivery confirmed'); setShipments((current) => current.map((item) => item._id === shipment._id ? { ...item, buyerConfirmedAt: new Date().toISOString() } : item)); }).catch(() => toast.error('Could not confirm delivery'))}><FiCheck /> Confirm delivery</button>}
+                  </div>
+                ))}
+
                 {/* Actions for Farmer */}
                 {user?.role === 'farmer' && selectedOrder.status === 'Pending' && (
                   <div className="od-actions">
@@ -301,30 +313,8 @@ const Orders = () => {
                   </div>
                 )}
 
-                {(selectedOrder.status === 'Accepted' && !selectedOrder.isPreOrder) || selectedOrder.status === 'Harvested' ? (
-                  user?.role === 'farmer' && (
-                    <div className="od-actions">
-                      <button
-                        className="btn btn-primary"
-                        onClick={() => handleUpdateStatus(selectedOrder._id, 'Shipped')}
-                        disabled={updating}
-                      >
-                        <FiTruck /> Mark Shipped
-                      </button>
-                    </div>
-                  )
-                ) : null}
-
-                {user?.role === 'farmer' && selectedOrder.status === 'Shipped' && (
-                  <div className="od-actions">
-                    <button
-                      className="btn btn-primary"
-                      onClick={() => handleUpdateStatus(selectedOrder._id, 'Delivered')}
-                      disabled={updating}
-                    >
-                      <FiCheck /> Mark Delivered
-                    </button>
-                  </div>
+                {(selectedOrder.status === 'Accepted' || selectedOrder.status === 'Harvested') && user?.role === 'farmer' && (
+                  <p className="transport-note">Transportation is arranged by FarmC2B administration after acceptance.</p>
                 )}
 
                 {/* Cancel button for buyer (pending only) */}

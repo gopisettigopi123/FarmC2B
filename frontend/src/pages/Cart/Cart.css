@@ -92,3 +92,5 @@
 }
 .deposit-highlight span { color: var(--text-secondary); }
 .text-success { color: var(--primary) !important; font-weight: 800; }
+.location-button { margin-top: 7px; width: fit-content; }
+.transport-note { color: var(--text-faint); font-size: .75rem; line-height: 1.45; margin: 8px 0; }

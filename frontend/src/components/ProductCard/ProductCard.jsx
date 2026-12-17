@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom';
-import { FiStar, FiMapPin, FiPackage, FiShoppingCart } from 'react-icons/fi';
+import { Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { FiMapPin, FiPackage, FiShoppingCart, FiHeart, FiMessageCircle } from 'react-icons/fi';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import './ProductCard.css';
@@ -9,6 +10,9 @@ const API_URL = import.meta.env.VITE_API_URL?.replace('/api', '') || 'http://loc
 const ProductCard = ({ product }) => {
   const { addToCart } = useCart();
   const { user } = useAuth();
+  const navigate = useNavigate();
+  const [favorite, setFavorite] = useState(false);
+  const stars = Array.from({ length: 5 }, (_, i) => i + 1);
 
   const imageUrl = product.images?.[0]
     ? product.images[0].startsWith('http') ? product.images[0] : `${API_URL}${product.images[0]}`
@@ -18,8 +22,6 @@ const ProductCard = ({ product }) => {
     e.preventDefault();
     addToCart(product, 1);
   };
-
-  const stars = Array.from({ length: 5 }, (_, i) => i + 1);
 
   return (
     <Link to={`/products/${product._id}`} className="product-card">
@@ -40,6 +42,11 @@ const ProductCard = ({ product }) => {
             </span>
           )}
           {!product.isAvailable && <span className="badge badge-red">Unavailable</span>}
+        </div>
+
+        <div className="product-card-quick-actions">
+          <button type="button" aria-label={favorite ? 'Remove from favorites' : 'Add to favorites'} className={`product-icon-btn ${favorite ? 'is-favorite' : ''}`} onClick={(e) => { e.preventDefault(); setFavorite((value) => !value); }}><FiHeart size={15} /></button>
+          {product.farmer?._id && <button type="button" aria-label="Contact farmer" className="product-icon-btn" onClick={(e) => { e.preventDefault(); navigate(`/messages/${product.farmer._id}`); }}><FiMessageCircle size={15} /></button>}
         </div>
 
         <div className="product-card-overlay">

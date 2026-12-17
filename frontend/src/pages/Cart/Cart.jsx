@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
-import { orderService } from '../../services';
+import { orderService, transportService } from '../../services';
 import toast from 'react-hot-toast';
 import { FiTrash2, FiMinus, FiPlus, FiShoppingCart } from 'react-icons/fi';
 import './Cart.css';
@@ -14,6 +14,7 @@ const Cart = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [transportEstimate, setTransportEstimate] = useState(0);
   const checkoutKey = useRef(globalThis.crypto.randomUUID());
   
   const [address, setAddress] = useState({
@@ -27,6 +28,16 @@ const Cart = () => {
   });
 
   const getImageUrl = (img) => img && (img.startsWith('http') ? img : `${API_URL}${img}`);
+  const useCurrentLocation = () => {
+    if (!navigator.geolocation) return toast.error('Location is not available on this device');
+    navigator.geolocation.getCurrentPosition(({ coords }) => { setAddress((current) => ({ ...current, lat: coords.latitude, lng: coords.longitude })); toast.success('Delivery coordinates saved'); }, () => toast.error('Location permission is required'));
+  };
+
+  useEffect(() => {
+    if (!cartItems.length) { setTransportEstimate(0); return; }
+    transportService.estimate({ loadWeightKg: cartItems.reduce((sum, item) => sum + item.cartQty, 0), vehicleType: 'Mini Truck' })
+      .then((response) => setTransportEstimate(response.data.charge || 0)).catch(() => setTransportEstimate(0));
+  }, [cartItems]);
 
   const handleOrder = async () => {
     if (!address.name || !address.phone || !address.street || !address.city || !address.state || !address.pincode) {
@@ -129,6 +140,7 @@ const Cart = () => {
                 <label className="form-label">Street Address *</label>
                 <input className="form-control" value={address.street}
                   onChange={(e) => setAddress({ ...address, street: e.target.value })} />
+                <button type="button" className="btn btn-secondary btn-sm location-button" onClick={useCurrentLocation}>Use current location pin</button>
               </div>
               <div className="address-row">
                 <div className="form-group">
@@ -159,10 +171,14 @@ const Cart = () => {
                 </div>
               ))}
               <div className="divider" />
+              <div className="summary-row"><span>Product subtotal</span><span>₹{cartTotal.toLocaleString()}</span></div>
+              <div className="summary-row"><span>Estimated transportation</span><span>₹{transportEstimate.toLocaleString()}</span></div>
+              <div className="divider" />
               <div className="summary-row total-row">
-                <span>Grand Total</span>
+                <span>Estimated payable</span>
                 <span>₹{cartTotal.toLocaleString()}</span>
               </div>
+              <p className="transport-note">Final transportation charges are calculated by FarmC2B administration after pickup and route confirmation.</p>
               <div className="summary-method">
                 <span className="badge badge-yellow">
                   💵 Pay on Delivery (COD)

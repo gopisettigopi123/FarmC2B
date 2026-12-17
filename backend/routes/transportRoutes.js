@@ -1,0 +1,20 @@
+const express = require('express');
+const router = express.Router();
+const { protect, authorize } = require('../middleware/auth');
+const transport = require('../controllers/transportController');
+
+router.use(protect);
+router.post('/estimate', authorize('buyer', 'admin'), transport.estimateCharge);
+router.get('/mine', authorize('buyer', 'farmer', 'driver'), transport.listMyShipments);
+router.get('/shipments/:id', transport.getShipment);
+router.post('/shipments/:id/confirm', authorize('buyer'), transport.confirmDelivery);
+router.post('/shipments/:id/confirm-charge', authorize('buyer'), transport.confirmCharge);
+router.post('/shipments/:id/location', authorize('admin', 'driver'), transport.updateLocation);
+router.patch('/shipments/:id/status', authorize('admin', 'driver'), transport.updateShipmentStatus);
+router.use(authorize('admin'));
+router.get('/dashboard', transport.getDashboard);
+router.get('/vehicles', transport.listVehicles); router.post('/vehicles', transport.createVehicle); router.patch('/vehicles/:id', transport.updateVehicle);
+router.get('/drivers', transport.listDrivers); router.post('/drivers', transport.createDriver); router.patch('/drivers/:id', transport.updateDriver);
+router.get('/pricing', transport.getPricing); router.patch('/pricing', transport.updatePricing);
+router.get('/shipments', transport.listShipments); router.get('/pending', transport.listPending); router.post('/shipments', transport.createShipment); router.patch('/shipments/:id/assign', transport.assignShipment);
+module.exports = router;
